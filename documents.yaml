@@ -1,0 +1,12 @@
+# The documents of clonedir, by role. A directory means every file under it.
+need: docs/decisions/0001-need.md
+prior-art: [docs/decisions/0002-prior-art.md]
+design:
+  - {path: docs/decisions/, format: madr-4}
+specification:
+  - {path: docs/specification.md, format: markdown, normative: true}
+consumer:
+  - {path: README.md, format: markdown}
+  - {path: src/lib.rs, format: rustdoc-crate-docs}
+lexicon:
+  - {path: lexicon.yaml, format: typed-terminology-edition}

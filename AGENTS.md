@@ -1,18 +1,39 @@
-<!-- OPENSPEC:START -->
-# OpenSpec Instructions
+# AGENTS.md
 
-These instructions are for AI assistants working in this project.
+A Rust library and command line in one package, without dependencies.
 
-Always open `@/openspec/AGENTS.md` when the request:
-- Mentions planning or proposals (words like proposal, spec, change, plan)
-- Introduces new capabilities, breaking changes, architecture shifts, or big performance/security work
-- Sounds ambiguous and you need the authoritative spec before coding
+| Path | Holds |
+|---|---|
+| `src/lib.rs` | The clone, stages and their sweep, measurement |
+| `src/sys.rs` | Every platform call; no policy |
+| `src/main.rs` | The command line and its JSON |
+| `tests/tree.rs`, `tests/cli.rs` | The library's and the program's contract |
+| `docs/specification.md` | The behaviour that the code and the tests follow |
 
-Use `@/openspec/AGENTS.md` to learn:
-- How to create and apply change proposals
-- Spec format and conventions
-- Project structure and guidelines
+## Check
 
-Keep this managed block so 'openspec update' can refresh the instructions.
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```
 
-<!-- OPENSPEC:END -->
+CI (`.github/workflows/ci.yml`) runs these on Linux and lints the macOS code there. It cannot run it: after a change of
+`src/sys.rs` or of a test for macOS, run the tests on APFS.
+
+- Where the filesystem under `TMPDIR` cannot clone, the tests use byte copies. Set `TMPDIR` to Btrfs or XFS to test
+  cloning on Linux.
+- Run the tests as an ordinary user. Root ignores the permissions that some of them are about, and those are skipped.
+- `CLONEDIR_TEST_STALL_AFTER=N` makes the program wait after N entries. Only tests use it.
+
+## Conventions
+
+- No dependencies. A platform call is declared in `src/sys.rs`, with the header its constants come from.
+- After the rename that publishes the copy, nothing may return an error.
+- Remove only what lies in a stage of this program.
+- A change of behaviour changes `docs/specification.md`, `lexicon.yaml` if a term is new, and `CHANGELOG.md` with it.
+
+## Release
+
+Set the version in `Cargo.toml`, `Cargo.lock`, `README.md` and `CHANGELOG.md`, land it with CI passing, and tag that
+commit with an annotated tag `vX.Y.Z`.

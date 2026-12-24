@@ -75,6 +75,10 @@
 
 mod sys;
 
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
+
 pub use sys::{Filesystem, INTERRUPTED, Sharing, install_interrupt_handler};
 
 use std::collections::HashSet;

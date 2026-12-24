@@ -1,0 +1,485 @@
+# The terms of clonedir. Check: tts edition-check lexicon.yaml, and tts edition-coverage lexicon.yaml . en
+contract_version: 1
+key: {id: "urn:clonedir:lexicon:edition", revision: "1"}
+resource:
+  key: {id: "urn:clonedir:lexicon:resource", revision: "1"}
+  contexts:
+    - key: {id: "urn:clonedir:lexicon:context", revision: "1"}
+      scope: &scope {domains: ["urn:clonedir:lexicon:clonedir"], communities: [], adoption_scopes: [], regions: [], registers: []}
+      description: "Cloning a directory tree by copy-on-write."
+  concepts:
+    - key: {id: "urn:clonedir:lexicon:source", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:source-definition", revision: "1"}
+          text: "The directory whose tree is cloned."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: &by {producer: "urn:clonedir:lexicon:maintainers", recorded_at: "2026-12-25T00:00:00Z", basis: [], standing: asserted, explanation: "From the code and docs/specification.md."}
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:source-term", revision: "1"}, text: "source", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:destination", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:destination-definition", revision: "1"}
+          text: "The new path at which the finished tree appears."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:destination-term", revision: "1"}, text: "destination", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:entry", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:entry-definition", revision: "1"}
+          text: "One directory, regular file or symbolic link of a tree."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:entry-term", revision: "1"}, text: "entry", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:clone", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:clone-definition", revision: "1"}
+          text: "The operation that reproduces a source at a new path."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:clone-term", revision: "1"}, text: "clone", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:clone-term-2", revision: "1"}, text: "clones", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:copy", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:copy-definition", revision: "1"}
+          text: "The tree that a clone makes."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:copy-term", revision: "1"}, text: "copy", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:copy-term-2", revision: "1"}, text: "copies", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:cloned-file", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:cloned-file-definition", revision: "1"}
+          text: "A regular file of a copy that shares its data blocks with the source's file until either is written to."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:cloned-file-term", revision: "1"}, text: "cloned file", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:cloned-file-term-2", revision: "1"}, text: "cloned files", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:byte-copy", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:byte-copy-definition", revision: "1"}
+          text: "A regular file of a copy whose data was written anew, sharing no block with the source's file; also the writing of it."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:byte-copy-term", revision: "1"}, text: "byte copy", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:byte-copy-term-2", revision: "1"}, text: "byte copies", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:fallback", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:fallback-definition", revision: "1"}
+          text: "What a clone does with a file that cannot be cloned: fail, or make a byte copy."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:fallback-term", revision: "1"}, text: "fallback", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:options", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:options-definition", revision: "1"}
+          text: "The choices a caller makes for one clone: fallback, space floor, cancellation flag, hook after each entry, and whether to keep a failed stage."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:options-term", revision: "1"}, text: "options", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:space-floor", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:space-floor-definition", revision: "1"}
+          text: "The available space on the destination's filesystem below which a clone does not go."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:space-floor-term", revision: "1"}, text: "space floor", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:cancellation-flag", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:cancellation-flag-definition", revision: "1"}
+          text: "A value of the caller that a clone reads, and that ends it before publication once it is set."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:cancellation-flag-term", revision: "1"}, text: "cancellation flag", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:plan", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:plan-definition", revision: "1"}
+          text: "The checked and resolved inputs of a clone, before anything is created."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:plan-term", revision: "1"}, text: "plan", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:dry-run", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:dry-run-definition", revision: "1"}
+          text: "A run of the program that ends with the plan."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:dry-run-term", revision: "1"}, text: "dry run", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:walk", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:walk-definition", revision: "1"}
+          text: "The visit to every entry of the source, in the order of names, in which each is copied."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:walk-term", revision: "1"}, text: "walk", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:stage", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:stage-definition", revision: "1"}
+          text: "The private directory beside the destination in which a clone builds its copy."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:stage-term", revision: "1"}, text: "stage", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:stage-term-2", revision: "1"}, text: "stages", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:kept-stage", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:kept-stage-definition", revision: "1"}
+          text: "A stage that its caller asked to keep if the clone failed."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:kept-stage-term", revision: "1"}, text: "kept stage", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:kept-stage-term-2", revision: "1"}, text: "kept stages", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:sweep", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:sweep-definition", revision: "1"}
+          text: "The removal, in one directory, of the stages of processes that no longer exist."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:sweep-term", revision: "1"}, text: "sweep", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:publication", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:publication-definition", revision: "1"}
+          text: "The one rename that moves the finished copy from the stage to the destination."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:publication-term", revision: "1"}, text: "publication", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:receipt", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:receipt-definition", revision: "1"}
+          text: "The account of a clone that was published: what was cloned, copied, linked and swept."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:receipt-term", revision: "1"}, text: "receipt", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:warning", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:warning-definition", revision: "1"}
+          text: "A statement in the receipt of what failed after publication."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:warning-term", revision: "1"}, text: "warning", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:warning-term-2", revision: "1"}, text: "warnings", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:error", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:error-definition", revision: "1"}
+          text: "The account of a clone that published nothing: its kind, the path concerned, and any stage that remains."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:error-term", revision: "1"}, text: "error", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:error-term-2", revision: "1"}, text: "errors", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:error-kind", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:error-kind-definition", revision: "1"}
+          text: "The class of an error, from which the program's exit status follows."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:error-kind-term", revision: "1"}, text: "error kind", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:result", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:result-definition", revision: "1"}
+          text: "What a call of the library gives: its value, or an error."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:result-term", revision: "1"}, text: "result", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:set-id-bit", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:set-id-bit-definition", revision: "1"}
+          text: "The mode bit by which a program runs as the owner or the group of its file."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:set-id-bit-term", revision: "1"}, text: "set-ID bit", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:set-id-bit-term-2", revision: "1"}, text: "set-ID bits", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:filesystem", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:filesystem-definition", revision: "1"}
+          text: "The mounted volume that holds a path, with its available space and the name of its type."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:filesystem-term", revision: "1"}, text: "filesystem", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:filesystem-term-2", revision: "1"}, text: "filesystems", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:usage", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:usage-definition", revision: "1"}
+          text: "The space a tree takes, as logical, allocated and private bytes."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:usage-term", revision: "1"}, text: "usage", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:logical-bytes", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:logical-bytes-definition", revision: "1"}
+          text: "The sum of the lengths of a tree's regular files."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:logical-bytes-term", revision: "1"}, text: "logical bytes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:allocated-bytes", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:allocated-bytes-definition", revision: "1"}
+          text: "The space of a tree as du counts it, shared blocks once for each file that has them."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:allocated-bytes-term", revision: "1"}, text: "allocated bytes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:private-bytes", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:private-bytes-definition", revision: "1"}
+          text: "The data of a tree's files that no other file shares."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:private-bytes-term", revision: "1"}, text: "private bytes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:sharing", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:sharing-definition", revision: "1"}
+          text: "What APFS reports of the blocks one file shares: its private bytes, and the clones it belongs with."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:sharing-term", revision: "1"}, text: "sharing", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:scratch", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:scratch-definition", revision: "1"}
+          text: "A directory that one test makes for itself and removes at its end."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:scratch-term", revision: "1"}, text: "scratch", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
