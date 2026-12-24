@@ -6,7 +6,7 @@
 //!
 //! - **Structure.** Directories, regular files and symlinks are reproduced at
 //!   their own paths. Symlinks are recreated verbatim and never followed; their
-//!   own times are not kept. Modes and modification times are kept, with one
+//!   own times and modes are not kept. For the rest, modes and modification times are kept, with one
 //!   exception: ownership is not copied, so a file's set-user-ID bit is kept
 //!   only when the copy has the source's owner, and its set-group-ID bit only
 //!   when it has the source's group. Directory modes and times are applied
@@ -69,7 +69,7 @@
 //! What cloning does *not* do: extents are shared only between the files it
 //! clones. It does not deduplicate independently written data (for example
 //! separately compressed Git objects), impose retention, or make deleting the
-//! source reclaim space while a clone still holds its blocks. [`measure`]
+//! source reclaim space while a copy still holds its blocks. [`measure`]
 //! reports logical, allocated (`du`) and private bytes so callers can tell
 //! those apart.
 
@@ -150,7 +150,7 @@ pub struct Receipt {
     pub cloned_files: u64,
     /// Regular files materialized by copying bytes ([`Fallback::Copy`] only).
     pub copied_files: u64,
-    /// Sum of regular file lengths; what `du` would roughly report for the copy.
+    /// Sum of regular file lengths.
     pub logical_bytes: u64,
     /// Bytes actually written as new data. Zero when everything was cloned.
     pub copied_bytes: u64,
@@ -204,7 +204,8 @@ pub struct Error {
     pub path: Option<PathBuf>,
     pub detail: String,
     pub io: Option<io::Error>,
-    /// A failed stage kept because `keep_failed_stage` was set.
+    /// The stage that remains: kept because `keep_failed_stage` was set, or
+    /// because it could not be removed, which `detail` then says.
     pub kept_stage: Option<PathBuf>,
 }
 
@@ -747,7 +748,7 @@ fn apply_mode(dst: &Path, source: &Metadata) -> io::Result<()> {
     if copy.mode() & 0o7777 == mode {
         return Ok(());
     }
-    // A clone carries the source's flags, and an immutable file refuses chmod.
+    // A cloned file has its source's flags, and an immutable file refuses chmod.
     let flags = sys::unlock(dst, &copy)?;
     fs::set_permissions(dst, fs::Permissions::from_mode(mode))?;
     sys::relock(dst, flags)
@@ -804,8 +805,17 @@ fn create_stage(parent: &Path, name: &OsStr, keep: bool) -> Result<PathBuf> {
     Ok(stage)
 }
 
+/// The process a stage belongs to: from its owner record, or from its name if
+/// the process was killed before it had written the record, and so before it
+/// could copy anything.
 fn stage_owner(stage: &Path) -> Option<u32> {
-    let text = fs::read_to_string(stage.join(OWNER_FILE)).ok()?;
+    let text = fs::read_to_string(stage.join(OWNER_FILE)).unwrap_or_default();
+    if text.is_empty() {
+        let bare = fs::symlink_metadata(stage.join(TREE_DIR)).is_err();
+        let name = stage.file_name()?.to_str()?.strip_prefix(STAGE_PREFIX)?;
+        let pid = name.split_once('.')?.0.parse().ok()?;
+        return bare.then_some(pid);
+    }
     let mut lines = text.lines();
     if lines.next()? != OWNER_MAGIC {
         return None;
@@ -818,8 +828,9 @@ fn stage_owner(stage: &Path) -> Option<u32> {
 /// Remove stages in `parent` left by clonedir processes that no longer run.
 ///
 /// Only directories named with [`STAGE_PREFIX`], owned by the current user and
-/// holding a clonedir owner record whose pid is not alive are removed. A stage
-/// without a readable owner record, whose pid is alive (even if reused), or
+/// holding a clonedir owner record whose pid is not alive are removed, or
+/// holding neither a record nor a tree and named after such a pid. A stage
+/// with a tree and no readable owner record, whose pid is alive (even if reused), or
 /// kept on request (`keep_failed_stage`) and still holding its tree is left
 /// alone, and so is one that cannot be removed (it is retried next time). A
 /// kept stage without a tree (killed after publishing, or before copying)
@@ -859,7 +870,7 @@ pub fn sweep_stale_stages(parent: &Path) -> io::Result<Vec<PathBuf>> {
 /// Remove a tree without following links, restoring owner access to
 /// directories first so read-only copies (for example module caches) go too,
 /// and on macOS clearing the owner's immutable and append-only flags, which
-/// clones inherit from their source.
+/// cloned files have from their source.
 /// Entries that vanish meanwhile (another sweep of the same stage) count as
 /// removed.
 fn remove_tree(path: &Path) -> io::Result<()> {
@@ -909,7 +920,7 @@ pub struct Usage {
     /// Sum of file lengths.
     pub logical_bytes: u64,
     /// Allocated blocks of files and directories, as `du` reports them.
-    /// Shared clone extents are counted once per file that shares them.
+    /// Shared extents are counted once per file that shares them.
     pub allocated_bytes: u64,
     /// Bytes of file data not shared with any other file (APFS), i.e. roughly
     /// what deleting the files would free. `None` where the platform does not
@@ -940,7 +951,8 @@ pub fn measure(path: &Path) -> io::Result<Usage> {
         Ok(())
     }
     let mut usage = Usage {
-        private_bytes: Some(0),
+        // Where no file's sharing is reported, nothing is known of none either.
+        private_bytes: cfg!(target_os = "macos").then_some(0),
         ..Usage::default()
     };
     walk(path, &mut HashSet::new(), &mut usage)?;

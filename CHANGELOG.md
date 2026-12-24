@@ -18,6 +18,9 @@ Fixed:
 - An error after publication reported a failure although the copy was complete. It is now a warning.
 - A destination parent that is not writable was reported under the name of a stage that never existed.
 - On macOS, files with the immutable or append-only flag kept a failed or stale stage from being removed.
+- A run killed before it had written its stage's owner record left an empty stage that no sweep removed.
+- With `--json`, errors of `--measure` and `--sweep` were printed as text only.
+- `--measure` reported 0 private bytes for a tree without files on Linux, where they are not known.
 - An argument that is not UTF-8 ended the program with a panic.
 
 ## 0.2.0 - 2026-10-30

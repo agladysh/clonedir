@@ -359,3 +359,30 @@ fn a_path_need_not_be_utf_8() {
     assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
     assert_eq!(fs::read(s.path("dst/f")).unwrap(), b"x");
 }
+
+#[test]
+fn errors_of_measure_and_sweep_are_json_too() {
+    let s = Scratch::new("cli-json-errors");
+    for command in ["--measure", "--sweep"] {
+        let o = run(&[&s.path("nowhere")], &[command, "--json"]);
+        assert_eq!(o.status.code(), Some(1), "{command}");
+        let out = stdout(&o);
+        assert!(
+            out.starts_with("{\"ok\":false,\"error\":{\"kind\":\"Io\""),
+            "{command}: {out}"
+        );
+    }
+}
+
+#[test]
+fn private_bytes_of_an_empty_tree_are_null_where_nothing_reports_them() {
+    let s = Scratch::new("cli-measure-empty");
+    fs::create_dir(s.path("empty")).unwrap();
+    let out = stdout(&run(&[&s.path("empty")], &["--measure", "--json"]));
+    let expected = if cfg!(target_os = "macos") {
+        "\"private_bytes\":0}"
+    } else {
+        "\"private_bytes\":null}"
+    };
+    assert!(out.trim_end().ends_with(expected), "{out}");
+}

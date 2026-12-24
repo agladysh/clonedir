@@ -213,6 +213,21 @@ fn fail(args: &Args, error: &Error) -> ! {
     process::exit(error.exit_code());
 }
 
+/// The library's measurement and sweep return the system's error alone.
+fn system_error(path: &Path, error: std::io::Error) -> Error {
+    let kind = match error.kind() {
+        std::io::ErrorKind::PermissionDenied => clonedir::ErrorKind::PermissionDenied,
+        _ => clonedir::ErrorKind::Io,
+    };
+    Error {
+        kind,
+        path: Some(path.to_path_buf()),
+        detail: error.to_string(),
+        io: Some(error),
+        kept_stage: None,
+    }
+}
+
 fn main() {
     let argv: Vec<OsString> = std::env::args_os().skip(1).collect();
     let args = parse(&argv).unwrap_or_else(|message| {
@@ -251,10 +266,7 @@ fn main() {
                         .map(|b| b.to_string())
                         .unwrap_or_else(|| "unknown".into())
                 )),
-                Err(e) => {
-                    eprintln!("Error: {}: {e}", path.display());
-                    process::exit(1);
-                }
+                Err(e) => fail(&args, &system_error(path, e)),
             }
         }
         return;
@@ -275,10 +287,7 @@ fn main() {
                     say(format!("Removed stale stage {}", p.display()));
                 }
             }
-            Err(e) => {
-                eprintln!("Error: {}: {e}", parent.display());
-                process::exit(1);
-            }
+            Err(e) => fail(&args, &system_error(parent, e)),
         }
         return;
     }

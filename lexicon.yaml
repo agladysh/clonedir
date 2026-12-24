@@ -13,7 +13,7 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:source-definition", revision: "1"}
-          text: "The directory whose tree is cloned."
+          text: "The directory whose tree is to be reproduced."
           language: en
           kind: informal
           scope: *scope
@@ -43,7 +43,7 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:entry-definition", revision: "1"}
-          text: "One directory, regular file or symbolic link of a tree."
+          text: "One named thing in a directory: a directory, regular file, symbolic link, special file or mount point."
           language: en
           kind: informal
           scope: *scope
@@ -137,7 +137,7 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:options-definition", revision: "1"}
-          text: "The choices a caller makes for one clone: fallback, space floor, cancellation flag, hook after each entry, and whether to keep a failed stage."
+          text: "The choices a caller makes for one run, of the library or of the program."
           language: en
           kind: informal
           scope: *scope
@@ -480,6 +480,441 @@ resource:
           provenance: *by
       designations:
         - {key: {id: "urn:clonedir:lexicon:scratch-term", revision: "1"}, text: "scratch", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:copy-on-write", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:copy-on-write-definition", revision: "1"}
+          text: "The way of a filesystem to let files have the same data blocks until one of them is written to."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:copy-on-write-term", revision: "1"}, text: "copy-on-write", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:tree", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:tree-definition", revision: "1"}
+          text: "A directory with everything below it."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:tree-term", revision: "1"}, text: "tree", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:tree-term-2", revision: "1"}, text: "trees", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:tree-term-3", revision: "1"}, text: "directory tree", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:data-block", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:data-block-definition", revision: "1"}
+          text: "A piece of storage that holds content of a file."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:data-block-term", revision: "1"}, text: "data block", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:data-block-term-2", revision: "1"}, text: "data blocks", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:data-block-term-3", revision: "1"}, text: "blocks", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:data-block-term-4", revision: "1"}, text: "extent", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:data-block-term-5", revision: "1"}, text: "extents", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:reflink", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:reflink-definition", revision: "1"}
+          text: "The Linux name for giving a file the data blocks of another, by the request FICLONE."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:reflink-term", revision: "1"}, text: "reflink", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:reflink-term-2", revision: "1"}, text: "reflinks", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:snapshot", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:snapshot-definition", revision: "1"}
+          text: "The state of a volume or subvolume at one moment, held by its filesystem."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:snapshot-term", revision: "1"}, text: "snapshot", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:snapshot-term-2", revision: "1"}, text: "snapshots", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:subvolume", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:subvolume-definition", revision: "1"}
+          text: "A part of a Btrfs filesystem that has a device number of its own."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:subvolume-term", revision: "1"}, text: "subvolume", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:subvolume-term-2", revision: "1"}, text: "subvolumes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:regular-file", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:regular-file-definition", revision: "1"}
+          text: "A file that holds data."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:regular-file-term", revision: "1"}, text: "regular file", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:regular-file-term-2", revision: "1"}, text: "regular files", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:symbolic-link", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:symbolic-link-definition", revision: "1"}
+          text: "A file that holds the path of another."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:symbolic-link-term", revision: "1"}, text: "symbolic link", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:symbolic-link-term-2", revision: "1"}, text: "symbolic links", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:symbolic-link-term-3", revision: "1"}, text: "symlink", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:symbolic-link-term-4", revision: "1"}, text: "symlinks", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:hard-link", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:hard-link-definition", revision: "1"}
+          text: "One of several names of one inode."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:hard-link-term", revision: "1"}, text: "hard link", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:hard-link-term-2", revision: "1"}, text: "hard links", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:hard-link-term-3", revision: "1"}, text: "hardlinked file", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:hard-link-term-4", revision: "1"}, text: "hardlinked files", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:special-file", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:special-file-definition", revision: "1"}
+          text: "A file that stands for a channel or a driver and holds no data."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:special-file-term", revision: "1"}, text: "special file", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:special-file-term-2", revision: "1"}, text: "special files", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:mount-point", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:mount-point-definition", revision: "1"}
+          text: "A directory at which another filesystem begins."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:mount-point-term", revision: "1"}, text: "mount point", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:mount-point-term-2", revision: "1"}, text: "mount points", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:bind-mount", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:bind-mount-definition", revision: "1"}
+          text: "A directory shown at a second place by the system."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:bind-mount-term", revision: "1"}, text: "bind mount", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:bind-mount-term-2", revision: "1"}, text: "bind mounts", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:inode", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:inode-definition", revision: "1"}
+          text: "The record by which a filesystem identifies a file, apart from its names."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:inode-term", revision: "1"}, text: "inode", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:inode-term-2", revision: "1"}, text: "inodes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:mode", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:mode-definition", revision: "1"}
+          text: "The permission bits of a file, and the bits by which it runs as its owner or group."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:mode-term", revision: "1"}, text: "mode", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:mode-term-2", revision: "1"}, text: "modes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:modification-time", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:modification-time-definition", revision: "1"}
+          text: "The time at which the data of a file last changed."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:modification-time-term", revision: "1"}, text: "modification time", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:modification-time-term-2", revision: "1"}, text: "modification times", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:modification-time-term-3", revision: "1"}, text: "mtime", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:change-time", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:change-time-definition", revision: "1"}
+          text: "The time at which the data or the metadata of a file last changed."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:change-time-term", revision: "1"}, text: "change time", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:change-time-term-2", revision: "1"}, text: "ctime", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:access-time", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:access-time-definition", revision: "1"}
+          text: "The time at which a file was last read."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:access-time-term", revision: "1"}, text: "access time", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:extended-attribute", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:extended-attribute-definition", revision: "1"}
+          text: "A named value attached to a file."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:extended-attribute-term", revision: "1"}, text: "extended attribute", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:extended-attribute-term-2", revision: "1"}, text: "extended attributes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:acl", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:acl-definition", revision: "1"}
+          text: "The list of permissions of a file for named users and groups."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:acl-term", revision: "1"}, text: "ACL", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:acl-term-2", revision: "1"}, text: "ACLs", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:file-flag", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:file-flag-definition", revision: "1"}
+          text: "A property of a file on macOS that chflags sets, such as immutable."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:file-flag-term", revision: "1"}, text: "file flag", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:file-flag-term-2", revision: "1"}, text: "file flags", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:stale-stage", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:stale-stage-definition", revision: "1"}
+          text: "A stage whose process no longer exists."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:stale-stage-term", revision: "1"}, text: "stale stage", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:stale-stage-term-2", revision: "1"}, text: "stale stages", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:measurement", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:measurement-definition", revision: "1"}
+          text: "The computation of the usage of a tree."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:measurement-term", revision: "1"}, text: "measurement", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:copied-bytes", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:copied-bytes-definition", revision: "1"}
+          text: "The data that byte copies wrote."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:copied-bytes-term", revision: "1"}, text: "copied bytes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:shared-memory-map", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:shared-memory-map-definition", revision: "1"}
+          text: "The view of a file in the memory of a process through which it writes without a write call."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:shared-memory-map-term", revision: "1"}, text: "shared memory map", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:fifo", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:fifo-definition", revision: "1"}
+          text: "A pipe that has a path."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:fifo-term", revision: "1"}, text: "FIFO", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:fifo-term-2", revision: "1"}, text: "FIFOs", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:socket", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:socket-definition", revision: "1"}
+          text: "An endpoint of communication between processes that has a path."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:socket-term", revision: "1"}, text: "socket", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:socket-term-2", revision: "1"}, text: "sockets", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:device-number", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:device-number-definition", revision: "1"}
+          text: "The number that says to which mounted filesystem a file belongs."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:device-number-term", revision: "1"}, text: "device number", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
       characteristics: []
       classifier: null
       provenance: *by

@@ -22,12 +22,12 @@ APFS before you rely on this version.
 
 | You want | Use |
 |---|---|
-| A copy, sharing blocks if possible, and nothing is writing to the source | `cp -cR` on macOS, `cp -a --reflink=auto` on Linux. Both may copy bytes without telling you. |
+| A copy with shared blocks if possible, and nothing is writing to the source | `cp -cRp` on macOS, `cp -a --reflink=auto` on Linux. Both may copy bytes without telling you. |
 | The same on Linux, but fail when a file cannot be cloned | `cp -a --reflink=always` |
-| Workspaces to list, compare, merge back and delete | [forkspace](https://github.com/berezovyy/forkspace) or [sprisa/clonetree](https://github.com/sprisa/clonetree) |
+| Named copies to list, compare, merge back and delete | [forkspace](https://github.com/berezovyy/forkspace) or [sprisa/clonetree](https://github.com/sprisa/clonetree) |
 | Only committed files, on a branch of their own | `git worktree add` |
 
-clonedir is for scripts and tools that copy a tree which may be in use, and have to know whether the copy is whole. It
+clonedir is for scripts and tools that clone a tree which may be in use, and have to know whether the copy is whole. It
 notices a source that changed during the clone, discards that copy and exits with status 3.
 
 ## Install
@@ -54,7 +54,7 @@ clonedir --measure [--json] PATH...
 | `--min-free SIZE` | Refuse to go below this much available space. Default `256M`; suffixes `K`, `M`, `G`. |
 | `--keep-failed` | Keep the partial copy of a failed or killed run, to look into. |
 | `-n`, `--dry-run` | Check the arguments and the space, and create nothing. |
-| `--json` | Print the receipt, or the error, as one JSON object. |
+| `--json` | Print the receipt, or the error, as one JSON object. Wrong arguments are reported as text. |
 | `-v`, `--verbose` | Say what was done. |
 | `-q`, `--quiet` | Print errors and warnings only. |
 
@@ -62,7 +62,7 @@ clonedir --measure [--json] PATH...
 |---|---|
 | 0 | The copy is published. Warnings on standard error concern what came after that. |
 | 1 | Another error. |
-| 2 | Wrong usage. |
+| 2 | Wrong arguments. |
 | 3 | The source changed during the clone. Stop its writers and run again. |
 | 4 | The filesystem cannot clone, or the destination is on another one, and `--allow-copy` was not given. |
 | 5 | Not enough space. |
@@ -75,11 +75,12 @@ With any status but 0, this run has not created `DESTINATION`.
 
 - Symbolic links are copied as they are, so an absolute link into the source still points there.
 - Hard links become separate files.
-- Modes and modification times are kept; those of links are not. Ownership is not. A file keeps its set-user-ID bit only
+- Modes and modification times are kept, but not those of symbolic links. Ownership is not. A file keeps its set-user-ID bit only
   if the copy has the same owner, and its set-group-ID bit only if it has the same group.
 - On macOS a cloned file also keeps its extended attributes, ACL and flags. Directories, byte copies and everything on
   Linux do not.
-- FIFOs, sockets, devices and mount points inside the source are refused. So are Btrfs subvolumes.
+- FIFOs, sockets, devices, other filesystems mounted inside the source and Btrfs subvolumes are refused. A bind mount of
+  the same filesystem is not noticed, and is cloned like any directory.
 
 A source is taken as unchanged when the inode, size, mode, mtime and ctime of every entry are the same after the clone
 as before it. A write through a shared memory map can escape that, and so can a rewrite to the same size within one

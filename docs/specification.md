@@ -22,17 +22,17 @@ The walk visits each directory's entries in the order of their names, and never 
 | Entry | In the copy |
 |---|---|
 | Directory | A new directory. Times and mode are set after its entries are made. |
-| Regular file | A clone, or a byte copy where cloning is impossible and allowed. A new inode in every case. |
-| Symbolic link | A new link with the same target text. Its own times are not kept. |
+| Regular file | A cloned file, or a byte copy where cloning is impossible and allowed. A new inode in every case. |
+| Symbolic link | A new link with the same target text. Its own times and mode are not kept. |
 | FIFO, socket, device | Refused (`SpecialFile`). |
-| Entry on another device than the source's root | Refused (`MountPointInside`). Bind mounts of the same filesystem are not noticed. |
+| Entry with another device number than the source's root | Refused (`MountPointInside`). Bind mounts of the same filesystem are not noticed. |
 
-- **Mode.** The source's mode. A regular file loses the set-user-ID bit if the copy's owner is not the source's, and the
+- **Mode.** Directories and regular files get the source's mode. A regular file loses the set-user-ID bit if the copy's owner is not the source's, and the
   set-group-ID bit if its group is not.
 - **Times.** The modification time is kept. The access time is kept for directories and byte copies.
-- **macOS.** A clone is made by `clonefile(2)` and also carries extended attributes, ACL and file flags. Links,
-  directories and byte copies do not carry them.
-- **Linux.** A clone is made by the `FICLONE` request. Extended attributes and ACLs are not carried.
+- **macOS.** `clonefile(2)` makes a cloned file, which also keeps extended attributes, ACL and file flags. Links,
+  directories and byte copies do not keep them.
+- **Linux.** The `FICLONE` request makes a cloned file. Extended attributes and ACLs are not kept.
 
 A file that cannot be cloned ends the run with `NotClonable`, unless byte copying is allowed.
 
@@ -71,18 +71,21 @@ A stage is a directory `.clonedir-stage.PID.UNIQUE` in the destination's parent,
 | `kept` | Present, and empty, if the run was asked to keep a failed stage |
 | `tree/` | The partial copy, until it is published |
 
-When a run fails or is cancelled it removes its stage, or keeps it if asked. Removal gives the owner access to
+When a run fails or is cancelled it removes its stage, or keeps it if asked. If the removal fails, the error says so and
+names the stage as it does a kept one; a later sweep removes it. Removal gives the owner access to
 directories, and on macOS clears the owner's immutable and append-only flags.
 
 A sweep removes a stage only if all of this holds: the current user owns it, `owner` has the first line above, the
-process it names does not exist, and it is not a kept stage that still has `tree/`. A stage that cannot be removed is
+process it names does not exist, and it is not a kept stage that still has `tree/`. If `owner` is missing or empty and
+there is no `tree/`, the process is taken from the stage's name: that run was killed before it wrote the record. A stage that cannot be removed is
 left for the next sweep. Process ids mean something on one host and in one pid namespace only.
 
 ## 7. The program
 
-Usage and exit statuses are in `README.md`. Options may stand anywhere before `--`.
+The arguments and exit statuses are in `README.md`. Options may stand anywhere before `--`.
 
-With `--json`, standard output holds one object. After a clone:
+With `--json`, results and errors are printed on standard output as JSON, one object to a line. Only wrong arguments, exit
+status 2, are reported as text alone. After a clone, with line breaks added here:
 
 ```json
 {"ok":true,"source":"/abs/src","destination":"/abs/dst","filesystem":"apfs","directories":6,
@@ -104,6 +107,7 @@ After a failure:
 `kind` is a name from section 1 to 5, `PermissionDenied`, or `Io` for any other system error. `path` and `kept_stage` may
 be `null`. A dry run prints `ok`, `dry_run`, `source`, `destination`, `cross_filesystem`, `filesystem` and
 `available_bytes`; a sweep prints `ok` and `removed`; `--measure` prints one object for each path, with `path`, `files`,
-`logical_bytes`, `allocated_bytes` and `private_bytes`, which is `null` where the system does not report it.
+`logical_bytes`, `allocated_bytes` and `private_bytes`, which is `null` on Linux and wherever else a file's private bytes
+are not reported.
 
 A path that is not UTF-8 is accepted. In JSON its invalid bytes appear as U+FFFD.

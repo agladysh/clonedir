@@ -404,12 +404,24 @@ fn stale_stages_are_swept_only_when_their_owner_is_gone() {
         Some(format!("something else\npid={}\n", dead_pid())),
     );
     write(&s.path("unrelated-dir/file"), b"not ours");
+    // Killed between creating the stage and writing its owner record.
+    let bare = |pid: u32| {
+        let dir = s.path(&format!("{}{pid}.0", clonedir::STAGE_PREFIX));
+        fs::create_dir(&dir).unwrap();
+        dir
+    };
+    let bare_dead = bare(dead_pid());
+    let bare_live = bare(std::process::id());
 
     // The next clone into the same parent removes the dead one and reports it.
     let receipt = clone_tree(&src, &s.path("dst"), &opts()).unwrap();
-    assert_eq!(receipt.swept_stages, vec![dead.clone()]);
-    assert!(!dead.exists());
-    for kept in [&live, &unowned, &foreign] {
+    let mut swept = receipt.swept_stages;
+    let mut expected = vec![dead.clone(), bare_dead.clone()];
+    swept.sort();
+    expected.sort();
+    assert_eq!(swept, expected);
+    assert!(!dead.exists() && !bare_dead.exists());
+    for kept in [&live, &unowned, &foreign, &bare_live] {
         assert!(kept.exists(), "{} kept", kept.display());
     }
     assert!(s.path("unrelated-dir/file").exists());

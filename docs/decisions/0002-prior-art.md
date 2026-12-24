@@ -15,7 +15,9 @@ The sources or manuals named here were read on 2026-12-25. None of the tools was
 
 * `cp`
 * `clonefile(2)` on the directory
-* `git worktree`, Btrfs and APFS snapshots
+* `git worktree`
+* Snapshots: Btrfs, ZFS, APFS
+* Overlay filesystems
 * forkspace 0.2.0
 * sprisa/clonetree 1.4.2
 * cortesi/clonetree 0.0.2, and reflink-copy
@@ -40,22 +42,33 @@ tree at rest they are the simpler choice.
 One call clones a whole tree, but its manual strongly discourages that and points to `copyfile(3)`, which reports no
 change of the source.
 
-### `git worktree`, Btrfs and APFS snapshots
+### `git worktree`
 
-A worktree has the committed files only. A Btrfs snapshot is atomic, which is better than any walk over the tree, but
-covers a subvolume and not a directory; where the tree is a subvolume, use one. APFS snapshots are of the whole volume
-and read-only.
+A worktree has the committed files only.
+
+### Snapshots: Btrfs, ZFS, APFS
+
+A Btrfs snapshot is atomic, which is better than any walk over the tree, but
+covers a subvolume and not a directory; where the tree is a subvolume, use one. A ZFS
+snapshot is atomic too, and `zfs clone` makes a writable filesystem from it, but for a whole dataset, with the rights to
+administer it, and the snapshot has to stay as long as the clone does. APFS snapshots are of the whole volume and
+read-only.
+
+### Overlay filesystems
+
+An overlay shows the source below a writable layer, at no cost for the files. It is a mount and not a copy: the source
+has to stay unchanged as long as the overlay is used, and Linux only has it.
 
 ### forkspace 0.2.0
 
-Makes workspaces and compares, merges and removes them, on Linux and macOS, with overlays where it can. On APFS it clones
+Makes copies of a project, and compares, merges and removes them, on Linux and macOS, with overlays where it can. On APFS it clones
 by one `clonefile` call on the directory. If the source changed meanwhile it prints a warning and keeps the copy
-(`src/backend/snapshot/clonefile.rs`). For workspaces that a person manages it does far more than clonedir.
+(`src/backend/snapshot/clonefile.rs`). For copies that a person manages it does far more than clonedir.
 
 ### sprisa/clonetree 1.4.2
 
-Creates, lists and deletes clones, with libraries for several languages. It never copies bytes, never replaces a
-destination, and removes a partial clone on failure or cancellation, as clonedir does. Its documentation describes no
+Creates, lists and deletes copies, with libraries for several languages. It never copies bytes, never replaces a
+destination, and removes a partial copy on failure or cancellation, as clonedir does. Its documentation describes no
 check that the source stayed the same.
 
 ### cortesi/clonetree 0.0.2, and reflink-copy
