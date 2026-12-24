@@ -7,8 +7,8 @@ date: 2026-12-25
 
 ## Context and Problem Statement
 
-A tree takes many system calls to clone, and the run can be killed between any two of them. How does the destination stay
-absent or complete, and how is a torn copy kept from the caller?
+A tree takes many system calls to clone, and the run can be killed between any two of them. How does the destination
+stay absent or complete, and how is a torn copy kept from the caller?
 
 ## Considered Options
 
@@ -21,13 +21,13 @@ Chosen: a stage beside the destination, because a killed run cannot remove anyth
 is one step.
 
 * The rename is the kind that fails if the destination exists. A plain rename replaces an empty directory.
-* The walk clones file by file, so that each source entry can be recorded before it is copied. After the walk all records
-  are compared with the source. If none differs, every entry was the same from before its copying until after the last
-  one's, so the copy is the source as it stood at one moment.
+* The walk clones file by file, so that each source entry can be recorded before it is copied. After the walk all
+  records are compared with the source. If none differs, every entry was the same from before its copying until after
+  the last one's, so the copy is the source as it stood at one moment.
 * The stage records its process, so that a later run can tell a killed run's stage from one in use.
 * The request to keep a failed stage is written before the first copy, because a killed run can write nothing.
-* A mode without write access for the owner is set on the root after the rename: moving a directory needs write access to
-  it.
+* A mode without write access for the owner is set on the root after the rename: moving a directory needs write access
+  to it.
 
 ### Consequences
 

@@ -48,11 +48,10 @@ A worktree has the committed files only.
 
 ### Snapshots: Btrfs, ZFS, APFS
 
-A Btrfs snapshot is atomic, which is better than any walk over the tree, but
-covers a subvolume and not a directory; where the tree is a subvolume, use one. A ZFS
-snapshot is atomic too, and `zfs clone` makes a writable filesystem from it, but for a whole dataset, with the rights to
-administer it, and the snapshot has to stay as long as the clone does. APFS snapshots are of the whole volume and
-read-only.
+A Btrfs snapshot is atomic, which is better than any walk over the tree, but covers a subvolume and not a directory;
+where the tree is a subvolume, use one. A ZFS snapshot is atomic too, and `zfs clone` makes a writable filesystem from
+it, but for a whole dataset, with the rights to administer it, and the snapshot has to stay as long as the clone does.
+APFS snapshots are of the whole volume and read-only.
 
 ### Overlay filesystems
 
@@ -61,9 +60,9 @@ has to stay unchanged as long as the overlay is used, and Linux only has it.
 
 ### forkspace 0.2.0
 
-Makes copies of a project, and compares, merges and removes them, on Linux and macOS, with overlays where it can. On APFS it clones
-by one `clonefile` call on the directory. If the source changed meanwhile it prints a warning and keeps the copy
-(`src/backend/snapshot/clonefile.rs`). For copies that a person manages it does far more than clonedir.
+Makes copies of a project, and compares, merges and removes them, on Linux and macOS, with overlays where it can. On
+APFS it clones by one `clonefile` call on the directory. If the source changed meanwhile it prints a warning and keeps
+the copy (`src/backend/snapshot/clonefile.rs`). For copies that a person manages it does far more than clonedir.
 
 ### sprisa/clonetree 1.4.2
 

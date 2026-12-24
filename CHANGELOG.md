@@ -12,6 +12,10 @@ Breaking:
 - `-h` and `-V` after `--` are paths, and with a wrong option they no longer hide the error.
 - The texts printed by `--verbose` and `--dry-run` have changed.
 
+Added:
+
+- CI, with tests of cloning on APFS, Btrfs and XFS. The Linux cloning code had never been run before.
+
 Fixed:
 
 - An interruption after the last entry, or with an empty source, was ignored, and the copy was published with status 0.

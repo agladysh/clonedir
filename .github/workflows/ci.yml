@@ -58,3 +58,33 @@ jobs:
           test "$(ls -A /tmp/refusal)" = src
           target/debug/clonedir --allow-copy --json /tmp/refusal/src /tmp/refusal/dst
           cmp /tmp/refusal/src/f /tmp/refusal/dst/f
+
+  # The filesystems that clone need a machine of their own, which GitHub's runners are.
+  cloning:
+    if: github.server_url == 'https://github.com'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-latest, filesystem: apfs }
+          - { runner: ubuntu-latest, filesystem: btrfs }
+          - { runner: ubuntu-latest, filesystem: xfs }
+    name: cloning on ${{ matrix.filesystem }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Mount the filesystem
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy btrfs-progs xfsprogs
+          truncate -s 2G /tmp/image
+          "mkfs.${{ matrix.filesystem }}" /tmp/image
+          sudo mkdir /mnt/clones
+          sudo mount -o loop /tmp/image /mnt/clones
+          sudo chown "$(id -u)" /mnt/clones
+          echo TMPDIR=/mnt/clones >> "$GITHUB_ENV"
+      - name: Test
+        env: { CLONEDIR_TEST_MUST_CLONE: "1" }
+        run: cargo test --locked --no-fail-fast

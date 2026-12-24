@@ -13,10 +13,8 @@ On APFS, and on Linux filesystems that support `FICLONE` (Btrfs, XFS with reflin
 data blocks with the original until either side writes to it. The clone takes the time of creating the files, and space
 for their metadata only.
 
-**Status: 0.3.0, before 1.0.** A minor version may break the interface; [CHANGELOG.md](CHANGELOG.md) says how. Tests run
-on Linux in CI, on a filesystem that cannot clone, so they cover refusal and byte copying there. **The cloning path on
-Linux has never been run on Btrfs or XFS.** The macOS code is compiled in CI but not run there: run `cargo test` on
-APFS before you rely on this version.
+**Status: 0.3.0, before 1.0.** A minor version may break the interface; [CHANGELOG.md](CHANGELOG.md) says how. CI
+tests cloning on APFS, Btrfs and XFS, and refusal and byte copying on a filesystem that cannot clone.
 
 ## When to use something else
 
@@ -75,8 +73,8 @@ With any status but 0, this run has not created `DESTINATION`.
 
 - Symbolic links are copied as they are, so an absolute link into the source still points there.
 - Hard links become separate files.
-- Modes and modification times are kept, but not those of symbolic links. Ownership is not. A file keeps its set-user-ID bit only
-  if the copy has the same owner, and its set-group-ID bit only if it has the same group.
+- Modes and modification times are kept, but not those of symbolic links. Ownership is not. A file keeps its set-user-ID
+  bit only if the copy has the same owner, and its set-group-ID bit only if it has the same group.
 - On macOS a cloned file also keeps its extended attributes, ACL and flags. Directories, byte copies and everything on
   Linux do not.
 - FIFOs, sockets, devices, other filesystems mounted inside the source and Btrfs subvolumes are refused. A bind mount of

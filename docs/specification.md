@@ -27,8 +27,8 @@ The walk visits each directory's entries in the order of their names, and never 
 | FIFO, socket, device | Refused (`SpecialFile`). |
 | Entry with another device number than the source's root | Refused (`MountPointInside`). Bind mounts of the same filesystem are not noticed. |
 
-- **Mode.** Directories and regular files get the source's mode. A regular file loses the set-user-ID bit if the copy's owner is not the source's, and the
-  set-group-ID bit if its group is not.
+- **Mode.** Directories and regular files get the source's mode. A regular file loses the set-user-ID bit if the copy's
+  owner is not the source's, and the set-group-ID bit if its group is not.
 - **Times.** The modification time is kept. The access time is kept for directories and byte copies.
 - **macOS.** `clonefile(2)` makes a cloned file, which also keeps extended attributes, ACL and file flags. Links,
   directories and byte copies do not keep them.
@@ -44,9 +44,9 @@ removes its stage.
 
 ## 4. The source must not change
 
-The inode, size, mode, mtime and ctime of each entry are recorded before it is copied. After the walk each is read again.
-Any difference, or a vanished entry, ends the run with `SourceChanged`. Not noticed are writes through a shared memory
-map that leave these values alone, and a rewrite to the same size within one tick of the filesystem's clock.
+The inode, size, mode, mtime and ctime of each entry are recorded before it is copied. After the walk each is read
+again. Any difference, or a vanished entry, ends the run with `SourceChanged`. Not noticed are writes through a shared
+memory map that leave these values alone, and a rewrite to the same size within one tick of the filesystem's clock.
 
 ## 5. Publication
 
@@ -72,20 +72,20 @@ A stage is a directory `.clonedir-stage.PID.UNIQUE` in the destination's parent,
 | `tree/` | The partial copy, until it is published |
 
 When a run fails or is cancelled it removes its stage, or keeps it if asked. If the removal fails, the error says so and
-names the stage as it does a kept one; a later sweep removes it. Removal gives the owner access to
-directories, and on macOS clears the owner's immutable and append-only flags.
+names the stage as it does a kept one; a later sweep removes it. Removal gives the owner access to directories, and on
+macOS clears the owner's immutable and append-only flags.
 
 A sweep removes a stage only if all of this holds: the current user owns it, `owner` has the first line above, the
 process it names does not exist, and it is not a kept stage that still has `tree/`. If `owner` is missing or empty and
-there is no `tree/`, the process is taken from the stage's name: that run was killed before it wrote the record. A stage that cannot be removed is
-left for the next sweep. Process ids mean something on one host and in one pid namespace only.
+there is no `tree/`, the process is taken from the stage's name: that run was killed before it wrote the record. A stage
+that cannot be removed is left for the next sweep. Process ids mean something on one host and in one pid namespace only.
 
 ## 7. The program
 
 The arguments and exit statuses are in `README.md`. Options may stand anywhere before `--`.
 
-With `--json`, results and errors are printed on standard output as JSON, one object to a line. Only wrong arguments, exit
-status 2, are reported as text alone. After a clone, with line breaks added here:
+With `--json`, results and errors are printed on standard output as JSON, one object to a line. Only wrong arguments,
+exit status 2, are reported as text alone. After a clone, with line breaks added here:
 
 ```json
 {"ok":true,"source":"/abs/src","destination":"/abs/dst","filesystem":"apfs","directories":6,
@@ -104,10 +104,10 @@ After a failure:
 {"ok":false,"error":{"kind":"SourceChanged","path":"/abs/src/f","message":"…","kept_stage":null}}
 ```
 
-`kind` is a name from section 1 to 5, `PermissionDenied`, or `Io` for any other system error. `path` and `kept_stage` may
-be `null`. A dry run prints `ok`, `dry_run`, `source`, `destination`, `cross_filesystem`, `filesystem` and
+`kind` is a name from section 1 to 5, `PermissionDenied`, or `Io` for any other system error. `path` and `kept_stage`
+may be `null`. A dry run prints `ok`, `dry_run`, `source`, `destination`, `cross_filesystem`, `filesystem` and
 `available_bytes`; a sweep prints `ok` and `removed`; `--measure` prints one object for each path, with `path`, `files`,
-`logical_bytes`, `allocated_bytes` and `private_bytes`, which is `null` on Linux and wherever else a file's private bytes
-are not reported.
+`logical_bytes`, `allocated_bytes` and `private_bytes`, which is `null` on Linux and wherever else a file's private
+bytes are not reported.
 
 A path that is not UTF-8 is accepted. In JSON its invalid bytes appear as U+FFFD.

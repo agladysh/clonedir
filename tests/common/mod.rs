@@ -149,8 +149,8 @@ pub fn dead_pid() -> u32 {
 }
 
 /// Whether the filesystem under TMPDIR clones files. Where it does not, the
-/// tests of everything else run on byte copies. macOS must clone: a test
-/// machine without APFS there would silently test less.
+/// tests of everything else run on byte copies. A machine meant to clone says
+/// so with CLONEDIR_TEST_MUST_CLONE, or it would silently test less.
 pub fn can_clone() -> bool {
     static ANSWER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ANSWER.get_or_init(|| {
@@ -162,7 +162,10 @@ pub fn can_clone() -> bool {
         };
         match clonedir::clone_tree(&s.path("src"), &s.path("dst"), &options) {
             Ok(_) => true,
-            Err(e) if e.kind == clonedir::ErrorKind::NotClonable && cfg!(target_os = "linux") => {
+            Err(e)
+                if e.kind == clonedir::ErrorKind::NotClonable
+                    && std::env::var_os("CLONEDIR_TEST_MUST_CLONE").is_none() =>
+            {
                 false
             }
             Err(e) => panic!("probe: {e}"),

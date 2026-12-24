@@ -18,11 +18,11 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-CI (`.github/workflows/ci.yml`) runs these on Linux and lints the macOS code there. It cannot run it: after a change of
-`src/sys.rs` or of a test for macOS, run the tests on APFS.
+CI (`.github/workflows/ci.yml`) runs these on Linux and lints the macOS code there. Its `cloning` jobs run the tests on
+APFS, Btrfs and XFS, on GitHub only, because they need a macOS machine and the right to mount.
 
-- Where the filesystem under `TMPDIR` cannot clone, the tests use byte copies. Set `TMPDIR` to Btrfs or XFS to test
-  cloning on Linux.
+- Where the filesystem under `TMPDIR` cannot clone, the tests use byte copies. `CLONEDIR_TEST_MUST_CLONE=1` makes
+  that a failure.
 - Run the tests as an ordinary user. Root ignores the permissions that some of them are about, and those are skipped.
 - `CLONEDIR_TEST_STALL_AFTER=N` makes the program wait after N entries. Only tests use it.
 
