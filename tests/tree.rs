@@ -3,7 +3,7 @@
 
 mod common;
 
-use clonedir::{ErrorKind, Options, clone_tree, measure, sharing, sweep_stale_stages};
+use clonedir::{ErrorKind, Fallback, Options, clone_tree, measure, sharing, sweep_stale_stages};
 use common::*;
 use std::fs;
 use std::io::{Seek, SeekFrom, Write};
@@ -13,6 +13,11 @@ use std::sync::{Arc, Barrier};
 
 fn opts() -> Options<'static> {
     Options {
+        fallback: if can_clone() {
+            Fallback::Fail
+        } else {
+            Fallback::Copy
+        },
         min_free_bytes: 0,
         ..Options::default()
     }
@@ -95,13 +100,15 @@ fn preserves_structure_modes_times_and_links() {
         (
             receipt.directories,
             receipt.regular_files,
-            receipt.symlinks,
-            receipt.copied_files,
-            receipt.copied_bytes
+            receipt.symlinks
         ),
-        (10, 7, 4, 0, 0)
+        (10, 7, 4)
     );
-    assert_eq!(receipt.cloned_files, 7);
+    assert_eq!(
+        (receipt.cloned_files, receipt.copied_files),
+        if can_clone() { (7, 0) } else { (0, 7) }
+    );
+    assert_eq!(receipt.copied_bytes == 0, can_clone());
     assert!(stages(&s.0).is_empty());
 }
 
@@ -287,6 +294,8 @@ fn a_source_changing_during_the_clone_is_detected_and_discarded() {
         let src_for_hook = src.clone();
         let hook = move |n: u64| {
             if n >= 12 && !done.swap(true, Ordering::SeqCst) {
+                // Past the timestamp tick in which the fixture was written.
+                std::thread::sleep(std::time::Duration::from_millis(30));
                 mutate(&src_for_hook);
             }
         };
@@ -323,7 +332,7 @@ fn concurrent_clones_of_one_source_are_all_complete() {
         })
         .collect();
     for t in threads {
-        assert_eq!(t.join().unwrap().cloned_files, 7);
+        assert_eq!(t.join().unwrap().regular_files, 7);
     }
     let expected = listing(&src);
     for i in 0..8 {
@@ -490,33 +499,29 @@ fn concurrent_clones_sweeping_one_stale_stage_all_succeed() {
     }
 }
 
+/// clonefile carries the immutable flag into the stage, where it must not
+/// stand in the way of cleaning up.
 #[cfg(target_os = "macos")]
 #[test]
-fn a_stale_stage_that_cannot_be_removed_does_not_block_clones() {
-    let s = Scratch::new("sweep-stuck");
-    let src = fixture(&s);
-    let stale = stale_stage(&s);
-    let stuck = stale.join("tree/d0/f0");
+fn a_failed_clone_of_immutable_files_leaves_no_stage() {
+    let s = Scratch::new("immutable");
+    let src = s.path("src");
+    write(&src.join("a-locked"), b"locked");
+    make_fifo(&src.join("z-pipe"));
     let chflags = |flag: &str| {
-        assert!(
-            std::process::Command::new("chflags")
-                .arg(flag)
-                .arg(&stuck)
-                .status()
-                .unwrap()
-                .success()
-        )
+        let status = std::process::Command::new("chflags")
+            .arg(flag)
+            .arg(src.join("a-locked"))
+            .status();
+        assert!(status.unwrap().success());
     };
     chflags("uchg");
-    let receipt = clone_tree(&src, &s.path("dst"), &opts());
+    let result = clone_tree(&src, &s.path("dst"), &opts());
     chflags("nouchg");
-    assert!(receipt.unwrap().swept_stages.is_empty());
-    assert_eq!(listing(&src), listing(&s.path("dst")));
-    assert_eq!(
-        sweep_stale_stages(&s.0).unwrap(),
-        vec![stale],
-        "retried once removable"
-    );
+    let error = result.unwrap_err();
+    assert_eq!(error.kind, ErrorKind::SpecialFile);
+    assert_eq!(error.kept_stage, None);
+    assert_eq!(s.names(), vec!["src"]);
 }
 
 #[test]
@@ -706,72 +711,125 @@ mod physical {
     }
 }
 
+/// The access control entries `ls -le` prints under a file.
+#[cfg(target_os = "macos")]
+fn acl_entries(path: &std::path::Path) -> Vec<String> {
+    let out = std::process::Command::new("/bin/ls")
+        .arg("-le")
+        .arg(path)
+        .output()
+        .unwrap();
+    let text = String::from_utf8(out.stdout).unwrap();
+    text.lines().skip(1).map(|l| l.trim().into()).collect()
+}
+
 #[cfg(target_os = "macos")]
 #[test]
-fn cloned_files_preserve_native_acls_and_independent_writes() {
-    use std::ffi::{CStr, CString, c_char, c_int, c_void};
-    use std::os::unix::ffi::OsStrExt;
-    use std::path::Path;
-    use std::process::Command;
-
-    fn acl_text(path: &Path) -> Option<Vec<u8>> {
-        unsafe extern "C" {
-            fn acl_get_file(path: *const c_char, kind: c_int) -> *mut c_void;
-            fn acl_to_text(acl: *mut c_void, len: *mut isize) -> *mut c_char;
-            fn acl_free(value: *mut c_void) -> c_int;
-        }
-        const ACL_TYPE_EXTENDED: c_int = 0x100;
-        let path = CString::new(path.as_os_str().as_bytes()).unwrap();
-        unsafe {
-            let acl = acl_get_file(path.as_ptr(), ACL_TYPE_EXTENDED);
-            if acl.is_null() {
-                return None;
-            }
-            let text = acl_to_text(acl, std::ptr::null_mut());
-            assert!(!text.is_null(), "format native ACL");
-            let bytes = CStr::from_ptr(text).to_bytes().to_vec();
-            assert_eq!(acl_free(text.cast()), 0);
-            assert_eq!(acl_free(acl), 0);
-            Some(bytes)
-        }
-    }
-
-    let s = Scratch::new("native-file-acl");
-    let src = s.path("src");
-    let source = src.join("file");
-    write(&source, b"original file bytes");
-    fs::set_permissions(&source, fs::Permissions::from_mode(0o600)).unwrap();
-    assert!(
-        Command::new("/bin/chmod")
-            .args([
-                "+a",
-                "everyone allow read,readattr,readextattr,readsecurity"
-            ])
-            .arg(&source)
+fn a_clone_has_its_source_files_acl() {
+    let s = Scratch::new("acl");
+    write(&s.path("src/guarded"), b"guarded");
+    write(&s.path("src/plain"), b"plain");
+    let status = std::process::Command::new("/bin/chmod")
+        .args(["+a", "group:staff deny delete"])
+        .arg(s.path("src/guarded"))
+        .status();
+    assert!(status.unwrap().success());
+    clone_tree(&s.path("src"), &s.path("dst"), &opts()).unwrap();
+    let expected = acl_entries(&s.path("src/guarded"));
+    let copied = acl_entries(&s.path("dst/guarded"));
+    let plain = acl_entries(&s.path("dst/plain"));
+    // Or the scratch directory could not be removed.
+    for tree in ["src", "dst"] {
+        std::process::Command::new("/bin/chmod")
+            .arg("-N")
+            .arg(s.path(tree).join("guarded"))
             .status()
-            .unwrap()
-            .success()
-    );
-    let source_acl = acl_text(&source).expect("fixture source native ACL");
-    assert!(String::from_utf8_lossy(&source_acl).contains("everyone"));
-    let before = fs::metadata(&source).unwrap();
-    let receipt = clone_tree(&src, &s.path("dst"), &opts()).unwrap();
-    let destination = s.path("dst/file");
-    let after = fs::metadata(&destination).unwrap();
-    assert_eq!(acl_text(&destination), Some(source_acl.clone()));
-    assert_eq!(acl_text(&source), Some(source_acl), "source ACL unchanged");
-    assert_eq!(after.mode(), before.mode());
+            .unwrap();
+    }
+    assert_eq!(expected.len(), 1, "{expected:?}");
+    assert_eq!(copied, expected);
+    assert!(plain.is_empty(), "{plain:?}");
+}
+
+#[test]
+fn a_cancellation_after_the_last_entry_publishes_nothing() {
+    let s = Scratch::new("late-cancel");
+    write(&s.path("src/only"), b"x");
+    let cancel = AtomicBool::new(false);
+    let hook = |_: u64| cancel.store(true, Ordering::SeqCst);
+    let options = Options {
+        cancel: Some(&cancel),
+        on_entry: Some(&hook),
+        ..opts()
+    };
+    let error = clone_tree(&s.path("src"), &s.path("dst"), &options).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Interrupted);
+    assert_eq!(s.names(), vec!["src"]);
+
+    fs::remove_file(s.path("src/only")).unwrap();
+    let error = clone_tree(&s.path("src"), &s.path("dst"), &options).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::Interrupted, "an empty source too");
+    assert_eq!(s.names(), vec!["src"]);
+}
+
+#[test]
+fn an_unwritable_parent_is_named_in_the_error() {
+    if is_root() {
+        return; // root may write anywhere
+    }
+    let s = Scratch::new("parent");
+    write(&s.path("src/f"), b"x");
+    let parent = s.path("closed");
+    fs::create_dir(&parent).unwrap();
+    fs::set_permissions(&parent, fs::Permissions::from_mode(0o555)).unwrap();
+    let error = clone_tree(&s.path("src"), &parent.join("dst"), &opts()).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::PermissionDenied);
+    assert_eq!(error.path.as_deref(), Some(parent.as_path()));
+}
+
+#[test]
+fn a_filesystem_that_cannot_clone_is_refused() {
+    if can_clone() {
+        return; // CI runs this on ext4 or an overlay, and checks that it does
+    }
+    let s = Scratch::new("refused");
+    write(&s.path("src/f"), b"x");
+    let options = Options {
+        fallback: Fallback::Fail,
+        ..opts()
+    };
+    let error = clone_tree(&s.path("src"), &s.path("dst"), &options).unwrap_err();
+    assert_eq!((error.kind, error.exit_code()), (ErrorKind::NotClonable, 4));
+    assert_eq!(error.path.as_deref(), Some(s.path("src/f").as_path()));
+    assert_eq!(s.names(), vec!["src"]);
+}
+
+#[test]
+fn another_filesystem_is_refused_before_anything_is_created() {
+    let Some(other) = other_filesystem() else {
+        return;
+    };
+    let s = Scratch::new("cross");
+    write(&s.path("src/f"), b"x");
+    let destination = other.join(format!("clonedir-it-cross-{}", std::process::id()));
+    let refuse = Options {
+        fallback: Fallback::Fail,
+        ..opts()
+    };
+    let error = clone_tree(&s.path("src"), &destination, &refuse).unwrap_err();
     assert_eq!(
-        (after.mtime(), after.mtime_nsec()),
-        (before.mtime(), before.mtime_nsec())
+        (error.kind, error.exit_code()),
+        (ErrorKind::CrossFilesystem, 4)
     );
-    assert_eq!(fs::read(&destination).unwrap(), b"original file bytes");
-    assert_eq!((receipt.cloned_files, receipt.copied_files), (1, 0));
-    fs::write(&destination, b"destination independent write").unwrap();
-    assert_eq!(fs::read(&source).unwrap(), b"original file bytes");
-    fs::write(&source, b"source independent write").unwrap();
-    assert_eq!(
-        fs::read(&destination).unwrap(),
-        b"destination independent write"
-    );
+    assert!(!destination.exists() && stages(&other).is_empty());
+
+    let copy = Options {
+        fallback: Fallback::Copy,
+        ..opts()
+    };
+    let receipt = clone_tree(&s.path("src"), &destination, &copy).unwrap();
+    let copied = fs::read(destination.join("f")).unwrap();
+    force_remove(&destination);
+    assert_eq!((receipt.cloned_files, receipt.copied_bytes), (0, 1));
+    assert_eq!(copied, b"x");
 }

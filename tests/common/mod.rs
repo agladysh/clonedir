@@ -148,6 +148,38 @@ pub fn dead_pid() -> u32 {
     pid
 }
 
+/// Whether the filesystem under TMPDIR clones files. Where it does not, the
+/// tests of everything else run on byte copies. macOS must clone: a test
+/// machine without APFS there would silently test less.
+pub fn can_clone() -> bool {
+    static ANSWER: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ANSWER.get_or_init(|| {
+        let s = Scratch::new("probe");
+        write(&s.path("src/f"), b"probe");
+        let options = clonedir::Options {
+            min_free_bytes: 0,
+            ..clonedir::Options::default()
+        };
+        match clonedir::clone_tree(&s.path("src"), &s.path("dst"), &options) {
+            Ok(_) => true,
+            Err(e) if e.kind == clonedir::ErrorKind::NotClonable && cfg!(target_os = "linux") => {
+                false
+            }
+            Err(e) => panic!("probe: {e}"),
+        }
+    })
+}
+
+/// A directory on another filesystem than TMPDIR, if this machine has one.
+pub fn other_filesystem() -> Option<PathBuf> {
+    use std::os::unix::fs::MetadataExt;
+    let here = fs::metadata(std::env::temp_dir()).unwrap().dev();
+    let shm = Path::new("/dev/shm");
+    fs::metadata(shm)
+        .is_ok_and(|m| m.dev() != here)
+        .then(|| shm.to_path_buf())
+}
+
 /// Stage directories clonedir left in `parent`.
 pub fn stages(parent: &Path) -> Vec<PathBuf> {
     fs::read_dir(parent)

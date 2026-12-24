@@ -6,9 +6,11 @@
 //!
 //! - **Structure.** Directories, regular files and symlinks are reproduced at
 //!   their own paths. Symlinks are recreated verbatim and never followed; their
-//!   own times are not kept. File modes and modification times are kept;
-//!   directory modes and times are applied after their contents. Ownership is
-//!   not copied. On macOS `clonefile` also carries a file's extended
+//!   own times are not kept. Modes and modification times are kept, with one
+//!   exception: ownership is not copied, so a file's set-user-ID bit is kept
+//!   only when the copy has the source's owner, and its set-group-ID bit only
+//!   when it has the source's group. Directory modes and times are applied
+//!   after their contents. On macOS `clonefile` also carries a file's extended
 //!   attributes, ACL and flags (including `uchg`); the Linux path, byte copies
 //!   and directories carry mode and times only. FIFOs, sockets and devices,
 //!   and entries on another device (mount points, and on Linux btrfs
@@ -44,6 +46,12 @@
 //!   It is a filesystem-level instant, not an application-level one: a writer
 //!   that pauses between two related writes for the whole walk yields a
 //!   successful copy of its intermediate state.
+//! - **Cancellation.** The flag is read before each entry, during the check of
+//!   the source, and last just before publication. Later than that the clone is
+//!   published and reported as a success.
+//! - **Success means published.** What goes wrong after publication (the root's
+//!   own mode, or removal of the emptied stage) does not turn it into a failure;
+//!   [`Receipt::warnings`] says what it was.
 //! - **Own cleanup.** On failure or cancellation the stage is removed. A stage
 //!   left by a killed process names its owner pid, and [`sweep_stale_stages`]
 //!   (run automatically before each clone into the same parent) removes it once
@@ -146,6 +154,9 @@ pub struct Receipt {
     pub hardlinked_files: u64,
     /// Stale stages of dead clonedir processes removed before starting.
     pub swept_stages: Vec<PathBuf>,
+    /// What went wrong after the destination was published. The copy is
+    /// complete whatever this says.
+    pub warnings: Vec<String>,
     pub available_before: u64,
     pub available_after: u64,
 }
@@ -397,27 +408,44 @@ pub fn clone_tree(source: &Path, destination: &Path, options: &Options) -> Resul
             fs::set_permissions(&tree, fs::Permissions::from_mode(root_mode | 0o700))
                 .map_err(|e| Error::io(&tree, e))?;
         }
-        match sys::rename_noreplace(&tree, &plan.destination) {
-            Ok(()) => fs::set_permissions(&plan.destination, fs::Permissions::from_mode(root_mode))
-                .map_err(|e| Error::io(&plan.destination, e)),
-            Err(e)
-                if e.kind() == io::ErrorKind::AlreadyExists
-                    || e.raw_os_error() == Some(66 /* ENOTEMPTY */) =>
+        // The last moment to stop: the walk and the check above can take
+        // long, and an empty source has no entry before which to look.
+        walk.ensure_not_cancelled()?;
+        sys::rename_noreplace(&tree, &plan.destination).map_err(|e| {
+            if e.kind() == io::ErrorKind::AlreadyExists
+                || e.raw_os_error() == Some(66 /* ENOTEMPTY on macOS */)
             {
-                Err(Error::new(
+                Error::new(
                     ErrorKind::DestinationExists,
                     Some(&plan.destination),
                     "destination appeared while cloning; it was not touched",
-                ))
+                )
+            } else {
+                Error::io(&plan.destination, e)
             }
-            Err(e) => Err(Error::io(&plan.destination, e)),
-        }
+        })?;
+        Ok(root_mode)
     })();
 
     match outcome {
-        Ok(()) => {
-            remove_tree(&stage).map_err(|e| Error::io(&stage, e))?;
+        Ok(root_mode) => {
+            // Published: from here on nothing may report failure, or the caller
+            // would retry into its own complete copy.
             let mut receipt = walk.receipt;
+            if let Err(e) =
+                fs::set_permissions(&plan.destination, fs::Permissions::from_mode(root_mode))
+            {
+                receipt.warnings.push(format!(
+                    "the copy is complete, but its root could not be given mode {root_mode:o} ({e}): {}",
+                    plan.destination.display()
+                ));
+            }
+            if let Err(e) = remove_tree(&stage) {
+                receipt.warnings.push(format!(
+                    "the copy is complete, but its emptied stage could not be removed ({e}): {}",
+                    stage.display()
+                ));
+            }
             receipt.available_after = sys::filesystem(&parent)
                 .map(|f| f.available_bytes)
                 .unwrap_or(0);
@@ -478,7 +506,7 @@ struct Walk<'a> {
 }
 
 impl Walk<'_> {
-    fn tick(&mut self) -> Result<()> {
+    fn ensure_not_cancelled(&self) -> Result<()> {
         if self
             .options
             .cancel
@@ -487,9 +515,14 @@ impl Walk<'_> {
             return Err(Error::new(
                 ErrorKind::Interrupted,
                 None,
-                "interrupted; the partial copy was discarded",
+                "interrupted; nothing was published",
             ));
         }
+        Ok(())
+    }
+
+    fn tick(&mut self) -> Result<()> {
+        self.ensure_not_cancelled()?;
         self.entries += 1;
         if self.entries.is_multiple_of(SPACE_CHECK_EVERY) {
             self.ensure_space(0)?;
@@ -592,7 +625,10 @@ impl Walk<'_> {
             self.receipt.hardlinked_files += 1;
         }
         match clone_file(src, dst) {
-            Ok(()) => self.receipt.cloned_files += 1,
+            Ok(()) => {
+                apply_mode(dst, meta).map_err(|e| Error::io(dst, e))?;
+                self.receipt.cloned_files += 1;
+            }
             Err(e) if sys::is_unclonable(&e) => match self.options.fallback {
                 Fallback::Fail => {
                     return Err(Error::new(
@@ -605,7 +641,9 @@ impl Walk<'_> {
                 }
                 Fallback::Copy => {
                     self.ensure_space(meta.size())?;
-                    copy_file(src, dst, meta).map_err(|e| Error::io(dst, e))?;
+                    copy_file(src, dst, meta)
+                        .and_then(|()| apply_mode(dst, meta))
+                        .map_err(|e| Error::io(dst, e))?;
                     self.receipt.copied_files += 1;
                     self.receipt.copied_bytes += meta.size();
                 }
@@ -619,13 +657,16 @@ impl Walk<'_> {
 
     /// Every source entry must still be the one that was copied.
     fn verify_unchanged(&self) -> Result<()> {
-        let changed: Vec<&Path> = self
-            .records
-            .iter()
-            .filter(|r| !fs::symlink_metadata(&r.path).is_ok_and(|m| r.matches(&m)))
-            .map(|r| r.path.as_path())
-            .take(10)
-            .collect();
+        let mut changed: Vec<&Path> = Vec::new();
+        for record in &self.records {
+            self.ensure_not_cancelled()?;
+            if !fs::symlink_metadata(&record.path).is_ok_and(|m| record.matches(&m)) {
+                changed.push(&record.path);
+                if changed.len() == 10 {
+                    break;
+                }
+            }
+        }
         if let Some(first) = changed.first() {
             let list: Vec<String> = changed.iter().map(|p| p.display().to_string()).collect();
             return Err(Error::new(
@@ -651,6 +692,10 @@ fn clone_file(src: &Path, dst: &Path) -> io::Result<()> {
 #[cfg(test)]
 thread_local!(static FORCE_UNCLONABLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
 
+// And removal fail, as on a file the owner may not delete.
+#[cfg(test)]
+thread_local!(static FORCE_UNREMOVABLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+
 #[cfg(test)]
 fn clone_file(src: &Path, dst: &Path) -> io::Result<()> {
     if FORCE_UNCLONABLE.with(|f| f.get()) {
@@ -671,8 +716,35 @@ fn copy_file(src: &Path, dst: &Path, meta: &Metadata) -> io::Result<()> {
         FileTimes::new()
             .set_accessed(meta.accessed()?)
             .set_modified(meta.modified()?),
-    )?;
-    fs::set_permissions(dst, fs::Permissions::from_mode(meta.mode() & 0o7777))
+    )
+}
+
+/// The mode a copy gets: the source's, but a set-ID bit only while it still
+/// names the same user or group. Ownership is not copied, and a program that
+/// ran as its owner must not start to run as whoever cloned it.
+fn mode_for_copy(source: &Metadata, copy: &Metadata) -> u32 {
+    let mut mode = source.mode() & 0o7777;
+    if source.uid() != copy.uid() {
+        mode &= !0o4000;
+    }
+    if source.gid() != copy.gid() {
+        mode &= !0o2000;
+    }
+    mode
+}
+
+/// Give a regular file its mode where cloning or copying left another one;
+/// clonefile(2), for one, clears the set-ID bits.
+fn apply_mode(dst: &Path, source: &Metadata) -> io::Result<()> {
+    let copy = fs::symlink_metadata(dst)?;
+    let mode = mode_for_copy(source, &copy);
+    if copy.mode() & 0o7777 == mode {
+        return Ok(());
+    }
+    // A clone carries the source's flags, and an immutable file refuses chmod.
+    let flags = sys::unlock(dst, &copy)?;
+    fs::set_permissions(dst, fs::Permissions::from_mode(mode))?;
+    sys::relock(dst, flags)
 }
 
 // ------------------------------------------------------ stages and cleanup
@@ -693,7 +765,8 @@ fn create_stage(parent: &Path, name: &OsStr, keep: bool) -> Result<PathBuf> {
     fs::DirBuilder::new()
         .mode(0o700)
         .create(&stage)
-        .map_err(|e| Error::io(&stage, e))?;
+        // The caller knows the parent, not a stage that never existed.
+        .map_err(|e| Error::io(parent, e))?;
     let owner = format!(
         "{OWNER_MAGIC}\npid={pid}\nstarted={}\ndestination={}\n",
         nanos.as_secs(),
@@ -720,7 +793,7 @@ fn create_stage(parent: &Path, name: &OsStr, keep: bool) -> Result<PathBuf> {
         });
     if let Err(e) = write {
         let _ = remove_tree(&stage);
-        return Err(Error::io(&stage, e));
+        return Err(Error::io(parent, e));
     }
     Ok(stage)
 }
@@ -778,7 +851,9 @@ pub fn sweep_stale_stages(parent: &Path) -> io::Result<Vec<PathBuf>> {
 }
 
 /// Remove a tree without following links, restoring owner access to
-/// directories first so read-only copies (for example module caches) go too.
+/// directories first so read-only copies (for example module caches) go too,
+/// and on macOS clearing the owner's immutable and append-only flags, which
+/// clones inherit from their source.
 /// Entries that vanish meanwhile (another sweep of the same stage) count as
 /// removed.
 fn remove_tree(path: &Path) -> io::Result<()> {
@@ -792,6 +867,11 @@ fn remove_tree(path: &Path) -> io::Result<()> {
     let Some(meta) = gone(fs::symlink_metadata(path))? else {
         return Ok(());
     };
+    #[cfg(test)]
+    if FORCE_UNREMOVABLE.with(|f| f.get()) {
+        return Err(io::Error::from_raw_os_error(1 /* EPERM */));
+    }
+    gone(sys::unlock(path, &meta))?;
     if !meta.is_dir() {
         return gone(fs::remove_file(path)).map(drop);
     }
@@ -972,6 +1052,71 @@ mod tests {
         FORCE_UNCLONABLE.with(|f| f.set(false));
         assert_eq!(error.kind, ErrorKind::InsufficientSpace);
         assert!(!root.join("dst").exists());
+        remove_tree(&root).unwrap();
+    }
+
+    /// A small source, and a clone of it that may copy where it cannot clone.
+    fn small(root: &Path) -> Options<'static> {
+        fs::create_dir(root.join("src")).unwrap();
+        fs::write(root.join("src/a"), b"abc").unwrap();
+        Options {
+            fallback: Fallback::Copy,
+            ..options()
+        }
+    }
+
+    #[test]
+    fn a_stage_left_after_publication_is_a_warning_not_a_failure() {
+        let root = scratch("warn-stage");
+        let options = small(&root);
+        FORCE_UNREMOVABLE.with(|f| f.set(true));
+        let result = clone_tree(&root.join("src"), &root.join("dst"), &options);
+        FORCE_UNREMOVABLE.with(|f| f.set(false));
+        let receipt = result.expect("the destination was published");
+        assert_eq!(fs::read(root.join("dst/a")).unwrap(), b"abc");
+        assert_eq!(receipt.warnings.len(), 1, "{:?}", receipt.warnings);
+        assert!(receipt.warnings[0].contains(STAGE_PREFIX));
+        remove_tree(&root).unwrap();
+    }
+
+    #[test]
+    fn a_stale_stage_that_cannot_be_removed_does_not_block_a_clone() {
+        let root = scratch("stuck-stage");
+        let options = small(&root);
+        let stale = root.join(format!("{STAGE_PREFIX}stale"));
+        fs::create_dir(&stale).unwrap();
+        // No process has this pid: it is above every system's maximum.
+        fs::write(
+            stale.join(OWNER_FILE),
+            format!("{OWNER_MAGIC}\npid={}\n", i32::MAX),
+        )
+        .unwrap();
+        FORCE_UNREMOVABLE.with(|f| f.set(true));
+        let receipt = clone_tree(&root.join("src"), &root.join("dst"), &options);
+        FORCE_UNREMOVABLE.with(|f| f.set(false));
+        assert!(receipt.unwrap().swept_stages.is_empty());
+        let swept = sweep_stale_stages(&root).unwrap();
+        assert!(swept.contains(&stale), "retried once removable: {swept:?}");
+        remove_tree(&root).unwrap();
+    }
+
+    #[test]
+    fn set_id_bits_are_kept_only_for_the_same_owner_and_group() {
+        let root = scratch("set-id");
+        let options = small(&root);
+        let file = root.join("src/a");
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o6755)).unwrap();
+        let source = fs::metadata(&file).unwrap();
+        assert_eq!(source.mode() & 0o7777, 0o6755, "the fixture has the bits");
+        clone_tree(&root.join("src"), &root.join("dst"), &options).unwrap();
+        let copy = fs::metadata(root.join("dst/a")).unwrap();
+        assert_eq!(copy.mode() & 0o7777, mode_for_copy(&source, &copy));
+        assert_eq!(copy.mode() & 0o4000, 0o4000, "same owner");
+        // A file of another user and group, as the rule sees it.
+        let other = fs::metadata("/").unwrap();
+        if other.uid() != source.uid() && other.gid() != source.gid() {
+            assert_eq!(mode_for_copy(&source, &other), 0o755);
+        }
         remove_tree(&root).unwrap();
     }
 }

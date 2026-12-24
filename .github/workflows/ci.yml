@@ -1,0 +1,63 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Format
+        run: cargo fmt --check
+      # The steps after a failed one still run, so that one run shows everything.
+      - name: Lint for Linux and for macOS
+        if: ${{ !cancelled() }}
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --all-targets --target aarch64-apple-darwin -- -D warnings
+      - name: The oldest supported compiler
+        if: ${{ !cancelled() }}
+        run: |
+          rust="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          rustup toolchain install "$rust" --profile minimal
+          cargo "+$rust" check --locked --target-dir target/oldest
+      # Root ignores file permissions, which some tests are about.
+      - name: Test as an unprivileged user
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "$(id -u)" = 0 ]; then
+            useradd --create-home check
+            chown -R check .
+            su check -c "PATH='$PATH' RUSTUP_HOME='${RUSTUP_HOME:-$HOME/.rustup}' CARGO_HOME=/home/check/.cargo cargo test --locked --no-fail-fast"
+          else
+            cargo test --locked --no-fail-fast
+          fi
+      - name: Documentation
+        if: ${{ !cancelled() }}
+        run: RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --locked
+      - name: A filesystem without clones is refused, and copied only on request
+        if: ${{ !cancelled() }}
+        run: |
+          df -T /tmp .
+          mkdir -p /tmp/refusal/src && echo data > /tmp/refusal/src/f
+          status=0
+          target/debug/clonedir /tmp/refusal/src /tmp/refusal/dst || status=$?
+          test "$status" = 4
+          test "$(ls -A /tmp/refusal)" = src
+          target/debug/clonedir --allow-copy --json /tmp/refusal/src /tmp/refusal/dst
+          cmp /tmp/refusal/src/f /tmp/refusal/dst/f
+      - name: PROBE can a job mount a filesystem that clones
+        if: ${{ !cancelled() }}
+        run: |
+          id; grep -i cap /proc/self/status; ls -l /dev/loop* 2>&1 | head -4; which mkfs.btrfs mkfs.xfs unshare || true
+          unshare -Urm true; echo "unshare=$?"; truncate -s 200M /tmp/i; mkfs.ext4 -q /tmp/i; mkdir /tmp/m; mount -o loop /tmp/i /tmp/m; echo "mount=$?"
+        continue-on-error: true
+        shell: sh {0}

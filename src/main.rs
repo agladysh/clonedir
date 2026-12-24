@@ -1,4 +1,5 @@
 use clonedir::{Error, Fallback, Options, Receipt, Usage};
+use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::atomic::Ordering;
@@ -40,6 +41,8 @@ const FORCE_REMOVED: &str = "--force was removed: clonedir never overwrites or m
 
 #[derive(Debug, Default)]
 struct Args {
+    help: bool,
+    version: bool,
     verbose: bool,
     dry_run: bool,
     quiet: bool,
@@ -62,47 +65,56 @@ fn parse_size(text: &str) -> Option<u64> {
     digits.parse::<u64>().ok()?.checked_mul(1u64 << shift)
 }
 
-fn parse(argv: &[String]) -> Result<Args, String> {
+/// Paths may be any bytes, so arguments are taken as the system gives them;
+/// only options have to be text.
+fn parse(argv: &[OsString]) -> Result<Args, String> {
     let mut args = Args::default();
     let mut rest = argv.iter();
     let mut only_paths = false;
     while let Some(arg) = rest.next() {
-        if only_paths || !arg.starts_with('-') || arg == "-" {
+        let option = arg.as_encoded_bytes().starts_with(b"-") && arg != OsStr::new("-");
+        if only_paths || !option {
             args.paths.push(PathBuf::from(arg));
             continue;
         }
-        match arg.as_str() {
+        let text = arg.to_string_lossy();
+        match text.as_ref() {
             "--" => only_paths = true,
-            "-v" | "--verbose" => args.verbose = true,
-            "-n" | "--dry-run" => args.dry_run = true,
-            "-q" | "--quiet" => args.quiet = true,
-            "--json" => args.json = true,
-            "--allow-copy" => args.allow_copy = true,
-            "--keep-failed" => args.keep_failed = true,
-            "--sweep" => args.sweep = true,
-            "--measure" => args.measure = true,
             "--min-free" => {
                 let value = rest.next().ok_or("--min-free needs a size")?;
+                let size = value.to_str().and_then(parse_size);
                 args.min_free =
-                    Some(parse_size(value).ok_or_else(|| format!("invalid size: {value}"))?);
+                    Some(size.ok_or_else(|| format!("invalid size: {}", value.display()))?);
             }
-            "-f" | "--force" => return Err(FORCE_REMOVED.into()),
+            long if long.starts_with("--") => set_flag(&mut args, long)?,
             // Short flags may be combined, as in -vn.
-            short if !short.starts_with("--") && short.len() > 2 => {
+            short => {
                 for c in short[1..].chars() {
-                    match c {
-                        'v' => args.verbose = true,
-                        'n' => args.dry_run = true,
-                        'q' => args.quiet = true,
-                        'f' => return Err(FORCE_REMOVED.into()),
-                        _ => return Err(format!("unknown option: -{c}")),
-                    }
+                    set_flag(&mut args, &format!("-{c}"))?;
                 }
             }
-            other => return Err(format!("unknown option: {other}")),
         }
     }
     Ok(args)
+}
+
+fn set_flag(args: &mut Args, flag: &str) -> Result<(), String> {
+    let field = match flag {
+        "-v" | "--verbose" => &mut args.verbose,
+        "-n" | "--dry-run" => &mut args.dry_run,
+        "-q" | "--quiet" => &mut args.quiet,
+        "-h" | "--help" => &mut args.help,
+        "-V" | "--version" => &mut args.version,
+        "--json" => &mut args.json,
+        "--allow-copy" => &mut args.allow_copy,
+        "--keep-failed" => &mut args.keep_failed,
+        "--sweep" => &mut args.sweep,
+        "--measure" => &mut args.measure,
+        "-f" | "--force" => return Err(FORCE_REMOVED.into()),
+        _ => return Err(format!("unknown option: {flag}")),
+    };
+    *field = true;
+    Ok(())
 }
 
 // --------------------------------------------------------------------- JSON
@@ -131,11 +143,12 @@ fn json_path(path: &Path) -> String {
 
 fn receipt_json(r: &Receipt) -> String {
     let swept: Vec<String> = r.swept_stages.iter().map(|p| json_path(p)).collect();
+    let warnings: Vec<String> = r.warnings.iter().map(|w| json_string(w)).collect();
     format!(
         "{{\"ok\":true,\"source\":{},\"destination\":{},\"filesystem\":{},\"directories\":{},\
          \"regular_files\":{},\"symlinks\":{},\"cloned_files\":{},\"copied_files\":{},\"logical_bytes\":{},\
-         \"copied_bytes\":{},\"hardlinked_files\":{},\"swept_stages\":[{}],\"available_before\":{},\
-         \"available_after\":{}}}",
+         \"copied_bytes\":{},\"hardlinked_files\":{},\"swept_stages\":[{}],\"warnings\":[{}],\
+         \"available_before\":{},\"available_after\":{}}}",
         json_path(&r.source),
         json_path(&r.destination),
         json_string(&r.filesystem),
@@ -148,6 +161,7 @@ fn receipt_json(r: &Receipt) -> String {
         r.copied_bytes,
         r.hardlinked_files,
         swept.join(","),
+        warnings.join(","),
         r.available_before,
         r.available_after,
     )
@@ -200,19 +214,19 @@ fn fail(args: &Args, error: &Error) -> ! {
 }
 
 fn main() {
-    let argv: Vec<String> = std::env::args().skip(1).collect();
-    if argv.iter().any(|a| a == "-h" || a == "--help") {
-        print!("{USAGE}");
-        return;
-    }
-    if argv.iter().any(|a| a == "-V" || a == "--version") {
-        println!("clonedir {}", env!("CARGO_PKG_VERSION"));
-        return;
-    }
+    let argv: Vec<OsString> = std::env::args_os().skip(1).collect();
     let args = parse(&argv).unwrap_or_else(|message| {
         eprintln!("Error: {message}\n\n{USAGE}");
         process::exit(2);
     });
+    if args.help {
+        print!("{USAGE}");
+        return;
+    }
+    if args.version {
+        println!("clonedir {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     let say = |text: String| {
         if !args.quiet && !args.json {
             println!("{text}");
@@ -316,7 +330,7 @@ fn main() {
                 plan.filesystem.available_bytes
             ),
             Ok(plan) => say(format!(
-                "Dry run: Would clone {} to {}",
+                "Would clone {} to {}; nothing was created",
                 plan.source.display(),
                 plan.destination.display()
             )),
@@ -329,12 +343,13 @@ fn main() {
         println!("Cloning {} to {}", source.display(), destination.display());
     }
     match clonedir::clone_tree(source, destination, &options) {
-        Ok(receipt) if args.json => println!("{}", receipt_json(&receipt)),
         Ok(r) => {
-            if args.verbose {
+            if args.json {
+                println!("{}", receipt_json(&r));
+            } else if args.verbose {
                 say(format!(
-                    "Clone completed successfully: {} directories, {} files ({} cloned, {} copied, {} bytes \
-                     copied of {} logical), {} symlinks",
+                    "Cloned {} directories, {} files ({} by extents, {} by bytes: {} of {} bytes) \
+                     and {} symlinks",
                     r.directories,
                     r.regular_files,
                     r.cloned_files,
@@ -343,6 +358,9 @@ fn main() {
                     r.logical_bytes,
                     r.symlinks
                 ));
+            }
+            for warning in &r.warnings {
+                eprintln!("Warning: {warning}");
             }
         }
         Err(e) => fail(&args, &e),
@@ -353,8 +371,8 @@ fn main() {
 mod tests {
     use super::*;
 
-    fn argv(items: &[&str]) -> Vec<String> {
-        items.iter().map(|s| s.to_string()).collect()
+    fn argv(items: &[&str]) -> Vec<OsString> {
+        items.iter().map(OsString::from).collect()
     }
 
     #[test]
@@ -387,6 +405,8 @@ mod tests {
     fn double_dash_ends_options() {
         let a = parse(&argv(&["--", "-odd", "/dst"])).unwrap();
         assert_eq!(a.paths, vec![PathBuf::from("-odd"), PathBuf::from("/dst")]);
+        let help = parse(&argv(&["--", "-h", "/dst"])).unwrap();
+        assert!(!help.help, "after -- it is a path");
     }
 
     #[test]

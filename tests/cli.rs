@@ -12,7 +12,21 @@ use std::time::{Duration, Instant};
 const BIN: &str = env!("CARGO_BIN_EXE_clonedir");
 
 fn run(args: &[&Path], flags: &[&str]) -> Output {
-    Command::new(BIN).args(flags).args(args).output().unwrap()
+    Command::new(BIN)
+        .args(fallback())
+        .args(flags)
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+/// What a run needs here to succeed at all.
+fn fallback() -> &'static [&'static str] {
+    if can_clone() { &[] } else { &["--allow-copy"] }
+}
+
+fn stderr(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stderr).into_owned()
 }
 
 fn stdout(o: &Output) -> String {
@@ -38,10 +52,11 @@ fn json_receipt_and_distinct_exit_statuses() {
     let ok = run(&[&src, &s.path("dst")], &["--json", "--min-free", "0"]);
     assert_eq!(ok.status.code(), Some(0));
     let out = stdout(&ok);
+    assert_eq!(out.contains("\"copied_bytes\":0,"), can_clone(), "{out}");
     for field in [
         "\"ok\":true",
-        "\"cloned_files\":40",
-        "\"copied_bytes\":0",
+        "\"regular_files\":40",
+        "\"warnings\":[]",
         "\"symlinks\":1",
         "\"directories\":6",
     ] {
@@ -97,6 +112,7 @@ fn stalled_run(s: &Scratch, src: &Path, after: u64) -> std::process::Child {
 fn stalled_run_with(s: &Scratch, src: &Path, after: u64, flags: &[&str]) -> std::process::Child {
     let mut child = Command::new(BIN)
         .args(["--min-free", "0"])
+        .args(fallback())
         .args(flags)
         .arg(src)
         .arg(s.path("dst"))
@@ -178,6 +194,7 @@ fn racing_processes_publish_one_destination() {
         .map(|_| {
             Command::new(BIN)
                 .args(["--min-free", "0"])
+                .args(fallback())
                 .arg(&src)
                 .arg(s.path("dst"))
                 .stdout(Stdio::null())
@@ -280,4 +297,65 @@ fn a_kept_stage_survives_a_sigkill_of_its_run_and_later_clones() {
         partial,
         "partial copy intact"
     );
+}
+
+#[test]
+fn sigint_with_keep_failed_keeps_the_stage() {
+    let s = Scratch::new("cli-int-keep");
+    let src = small_tree(&s);
+    let mut child = stalled_run_with(&s, &src, 5, &["--keep-failed"]);
+    signal(child.id(), 2);
+    assert_eq!(child.wait().unwrap().code(), Some(130));
+    let kept = stages(&s.0);
+    assert_eq!(kept.len(), 1);
+    assert!(kept[0].join("tree/d0").exists());
+    assert!(!s.path("dst").exists());
+}
+
+#[test]
+fn quiet_silences_success_and_not_errors() {
+    let s = Scratch::new("cli-quiet");
+    let src = small_tree(&s);
+    let dry = run(&[&src, &s.path("dst")], &["-qn", "--min-free", "0"]);
+    let real = run(&[&src, &s.path("dst")], &["-qv", "--min-free", "0"]);
+    for o in [&dry, &real] {
+        assert_eq!(o.status.code(), Some(0));
+        assert_eq!((stdout(o), stderr(o)), (String::new(), String::new()));
+    }
+    let again = run(&[&src, &s.path("dst")], &["-q", "--min-free", "0"]);
+    assert_eq!(again.status.code(), Some(6));
+    assert!(stdout(&again).is_empty());
+    assert!(stderr(&again).starts_with("Error: destination exists"));
+}
+
+#[test]
+fn a_denied_permission_names_the_path_the_user_knows() {
+    use std::os::unix::fs::PermissionsExt;
+    if is_root() {
+        return;
+    }
+    let s = Scratch::new("cli-denied");
+    let src = small_tree(&s);
+    let parent = s.path("closed");
+    fs::create_dir(&parent).unwrap();
+    fs::set_permissions(&parent, fs::Permissions::from_mode(0o555)).unwrap();
+    let o = run(&[&src, &parent.join("dst")], &["--min-free", "0"]);
+    assert_eq!(o.status.code(), Some(1));
+    assert_eq!(
+        stderr(&o).trim_end(),
+        format!("Error: Permission denied: {}", parent.display())
+    );
+}
+
+/// macOS filesystems refuse such names, so only Linux can have them.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_path_need_not_be_utf_8() {
+    use std::os::unix::ffi::OsStrExt;
+    let s = Scratch::new("cli-bytes");
+    let src = s.0.join(std::ffi::OsStr::from_bytes(b"src-\xff"));
+    write(&src.join("f"), b"x");
+    let o = run(&[&src, &s.path("dst")], &["--min-free", "0"]);
+    assert_eq!(o.status.code(), Some(0), "{}", stderr(&o));
+    assert_eq!(fs::read(s.path("dst/f")).unwrap(), b"x");
 }

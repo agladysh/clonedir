@@ -71,10 +71,17 @@ pub fn is_unclonable(error: &io::Error) -> bool {
 #[cfg(target_os = "macos")]
 mod imp {
     use super::*;
+    use std::fs::Metadata;
+    use std::os::macos::fs::MetadataExt;
 
-    const CLONE_NOFOLLOW: u32 = 0x0001;
-    const CLONE_NOOWNERCOPY: u32 = 0x0002;
-    const CLONE_ACL: u32 = 0x0004;
+    /// How `clone_file` calls clonefile(2), from <sys/clonefile.h>: a link is
+    /// cloned as a link (`CLONE_NOFOLLOW`, 1), the copy belongs to the caller
+    /// (`CLONE_NOOWNERCOPY`, 2), and the source's access control list comes
+    /// along (`CLONE_ACL`, 4), which clonefile leaves out unless asked.
+    const CLONE_FLAGS: u32 = 1 | 2 | 4;
+    /// <sys/stat.h>: flags the owner may set that forbid changing or removing
+    /// a file (`UF_IMMUTABLE`, `UF_APPEND`).
+    const OWNER_LOCKS: u32 = 0x2 | 0x4;
     const RENAME_EXCL: u32 = 0x0000_0004;
 
     const ATTR_BIT_MAP_COUNT: u16 = 5;
@@ -98,6 +105,7 @@ mod imp {
 
     unsafe extern "C" {
         fn clonefile(src: *const c_char, dst: *const c_char, flags: u32) -> c_int;
+        fn lchflags(path: *const c_char, flags: u32) -> c_int;
         fn renamex_np(from: *const c_char, to: *const c_char, flags: u32) -> c_int;
         fn getattrlist(
             path: *const c_char,
@@ -110,17 +118,28 @@ mod imp {
         fn statfs(path: *const c_char, buf: *mut c_void) -> c_int;
     }
 
-    /// clonefile(2) of one regular file or symlink, never following links and
-    /// never copying ownership. Fails if `dst` exists.
+    /// Clone one regular file or symlink. Fails if `dst` exists.
     pub fn clone_file(src: &Path, dst: &Path) -> io::Result<()> {
         let (s, d) = (cstr(src)?, cstr(dst)?);
-        check(unsafe {
-            clonefile(
-                s.as_ptr(),
-                d.as_ptr(),
-                CLONE_NOFOLLOW | CLONE_NOOWNERCOPY | CLONE_ACL,
-            )
-        })
+        check(unsafe { clonefile(s.as_ptr(), d.as_ptr(), CLONE_FLAGS) })
+    }
+
+    /// Clear the owner's locks on a file, if it has any, and return the flags it
+    /// had, for [`relock`]. Locks set by the superuser stay.
+    pub fn unlock(path: &Path, meta: &Metadata) -> io::Result<Option<u32>> {
+        let flags = meta.st_flags();
+        if flags & OWNER_LOCKS == 0 {
+            return Ok(None);
+        }
+        let p = cstr(path)?;
+        check(unsafe { lchflags(p.as_ptr(), flags & !OWNER_LOCKS) })?;
+        Ok(Some(flags))
+    }
+
+    pub fn relock(path: &Path, flags: Option<u32>) -> io::Result<()> {
+        let Some(flags) = flags else { return Ok(()) };
+        let p = cstr(path)?;
+        check(unsafe { lchflags(p.as_ptr(), flags) })
     }
 
     /// rename(2) that fails with EEXIST instead of replacing `to`, including an
@@ -193,7 +212,7 @@ mod imp {
 #[cfg(target_os = "linux")]
 mod imp {
     use super::*;
-    use std::fs::OpenOptions;
+    use std::fs::{Metadata, OpenOptions};
     use std::os::unix::io::AsRawFd;
 
     const FICLONE: u64 = 0x4004_9409;
@@ -222,10 +241,18 @@ mod imp {
             let _ = std::fs::remove_file(dst);
             return Err(error);
         }
-        let mode = std::fs::metadata(src)?.permissions();
-        std::fs::set_permissions(dst, mode)?;
-        let modified = std::fs::metadata(src)?.modified()?;
-        dest.set_modified(modified)
+        // The caller sets the mode.
+        dest.set_modified(source.metadata()?.modified()?)
+    }
+
+    /// Linux file attributes are not carried into copies, so there is nothing to
+    /// clear or restore.
+    pub fn unlock(_path: &Path, _meta: &Metadata) -> io::Result<Option<u32>> {
+        Ok(None)
+    }
+
+    pub fn relock(_path: &Path, _flags: Option<u32>) -> io::Result<()> {
+        Ok(())
     }
 
     pub fn rename_noreplace(from: &Path, to: &Path) -> io::Result<()> {
@@ -252,7 +279,7 @@ mod imp {
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 compile_error!("clonedir supports macOS (APFS clonefile) and Linux (FICLONE) only");
 
-pub use imp::{clone_file, filesystem, rename_noreplace, sharing};
+pub use imp::{clone_file, filesystem, relock, rename_noreplace, sharing, unlock};
 
 /// Free space and type of the filesystem holding a path.
 #[derive(Debug, Clone)]
