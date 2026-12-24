@@ -40,7 +40,7 @@ cargo install --locked --git https://github.com/agladysh/clonedir --tag v0.3.0
 
 ## Use
 
-```
+```text
 clonedir [OPTIONS] SOURCE DESTINATION
 clonedir --sweep [--json] PARENT
 clonedir --measure [--json] PATH...

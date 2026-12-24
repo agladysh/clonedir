@@ -3,10 +3,9 @@
 
 mod common;
 
-use clonedir::{ErrorKind, Fallback, Options, clone_tree, measure, sharing, sweep_stale_stages};
+use clonedir::{ErrorKind, Fallback, Options, clone_tree, sweep_stale_stages};
 use common::*;
 use std::fs;
-use std::io::{Seek, SeekFrom, Write};
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Barrier};
@@ -595,6 +594,8 @@ fn a_kept_stage_is_swept_only_once_it_holds_no_tree() {
 #[cfg(target_os = "macos")]
 mod physical {
     use super::*;
+    use clonedir::{measure, sharing};
+    use std::io::{Seek, SeekFrom, Write};
 
     const MIB: usize = 1 << 20;
 
