@@ -58,10 +58,3 @@ jobs:
           test "$(ls -A /tmp/refusal)" = src
           target/debug/clonedir --allow-copy --json /tmp/refusal/src /tmp/refusal/dst
           cmp /tmp/refusal/src/f /tmp/refusal/dst/f
-      - name: PROBE can a job mount a filesystem that clones
-        if: ${{ !cancelled() }}
-        run: |
-          id; grep -i cap /proc/self/status; ls -l /dev/loop* 2>&1 | head -4; which mkfs.btrfs mkfs.xfs unshare || true
-          unshare -Urm true; echo "unshare=$?"; truncate -s 200M /tmp/i; mkfs.ext4 -q /tmp/i; mkdir /tmp/m; mount -o loop /tmp/i /tmp/m; echo "mount=$?"
-        continue-on-error: true
-        shell: sh {0}

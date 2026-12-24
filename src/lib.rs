@@ -379,13 +379,15 @@ pub fn clone_tree(source: &Path, destination: &Path, options: &Options) -> Resul
     // Housekeeping only: a stage that cannot be removed must not stop this clone.
     let swept = sweep_stale_stages(&parent).unwrap_or_default();
 
+    // Read before the stage exists, so that a failure leaves none behind.
+    let root_dev = fs::symlink_metadata(&plan.source)
+        .map_err(|e| Error::io(&plan.source, e))?
+        .dev();
     let stage = create_stage(&parent, &name, options.keep_failed_stage)?;
     let tree = stage.join(TREE_DIR);
     let mut walk = Walk {
         options,
-        root_dev: fs::symlink_metadata(&plan.source)
-            .map_err(|e| Error::io(&plan.source, e))?
-            .dev(),
+        root_dev,
         space_path: parent.clone(),
         records: Vec::new(),
         hardlinks: HashSet::new(),
@@ -400,7 +402,7 @@ pub fn clone_tree(source: &Path, destination: &Path, options: &Options) -> Resul
         },
     };
 
-    let outcome = (|| {
+    let outcome: Result<u32> = (|| {
         let root_meta =
             fs::symlink_metadata(&plan.source).map_err(|e| Error::io(&plan.source, e))?;
         walk.directory(&plan.source, &tree, &root_meta)?;

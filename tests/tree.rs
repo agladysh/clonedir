@@ -97,11 +97,7 @@ fn preserves_structure_modes_times_and_links() {
         fs::symlink_metadata(&src).unwrap().mode()
     );
     assert_eq!(
-        (
-            receipt.directories,
-            receipt.regular_files,
-            receipt.symlinks
-        ),
+        (receipt.directories, receipt.regular_files, receipt.symlinks),
         (10, 7, 4)
     );
     assert_eq!(
