@@ -58,31 +58,3 @@ jobs:
           test "$(ls -A /tmp/refusal)" = src
           target/debug/clonedir --allow-copy --json /tmp/refusal/src /tmp/refusal/dst
           cmp /tmp/refusal/src/f /tmp/refusal/dst/f
-      - name: TEMPORARY each repaired defect, put back, fails its test
-        if: ${{ !cancelled() }}
-        run: |
-          cat > /tmp/mutate.py <<'PY'
-          import subprocess, sys
-          L, M = "src/lib.rs", "src/main.rs"
-          cases = [
-            ("late cancel", L, [("        walk.ensure_not_cancelled()?;\n", ""), ("            self.ensure_not_cancelled()?;\n            if !fs", "            if !fs")], "a_cancellation_after_the_last_entry"),
-            ("stage left is an error", L, [("            if let Err(e) = remove_tree(&stage) {\n                receipt.warnings", "            remove_tree(&stage).map_err(|e| Error::io(&stage, e))?;\n            if let Err(e) = remove_tree(&stage) {\n                receipt.warnings")], "a_stage_left_after_publication"),
-            ("stage path named", L, [(".map_err(|e| Error::io(parent, e))?;\n    let owner", ".map_err(|e| Error::io(&stage, e))?;\n    let owner")], "an_unwritable_parent"),
-            ("stage path named, cli", L, [(".map_err(|e| Error::io(parent, e))?;\n    let owner", ".map_err(|e| Error::io(&stage, e))?;\n    let owner")], "a_denied_permission"),
-            ("set-id kept for others", L, [("source.uid() != copy.uid()", "false"), ("source.gid() != copy.gid()", "false")], "set_id_bits"),
-            ("text arguments", M, [("std::env::args_os().skip(1).collect()", "std::env::args().skip(1).map(Into::into).collect()")], "a_path_need_not"),
-          ]
-          bad = 0
-          for name, path, edits, test in cases:
-              original = open(path).read(); text = original
-              for a, b in edits:
-                  assert text.count(a) == 1, (name, a, text.count(a)); text = text.replace(a, b)
-              open(path, "w").write(text)
-              r = subprocess.run(["cargo", "test", "--locked", "--no-fail-fast", "--lib", "--bins", "--tests", test], capture_output=True, text=True)
-              failed = "test result: FAILED" in r.stdout
-              print(name, "->", "caught" if failed else "NOT CAUGHT\n" + r.stderr[-1500:]); bad += not failed
-              open(path, "w").write(original)
-          sys.exit(bad)
-          PY
-          cp -r . /tmp/mutated; chown -R check /tmp/mutated
-          su check -c "cd /tmp/mutated && PATH='$PATH' RUSTUP_HOME='${RUSTUP_HOME:-$HOME/.rustup}' CARGO_HOME=/home/check/.cargo python3 /tmp/mutate.py"

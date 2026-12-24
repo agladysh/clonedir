@@ -22,8 +22,8 @@ is one step.
 
 * The rename is the kind that fails if the destination exists. A plain rename replaces an empty directory.
 * The walk clones file by file, so that each source entry can be recorded before it is copied. After the walk all records
-  are compared with the source. The interval of each entry then covers the end of the walk, so an unchanged source stood
-  as copied at that moment.
+  are compared with the source. If none differs, every entry was the same from before its copying until after the last
+  one's, so the copy is the source as it stood at one moment.
 * The stage records its process, so that a later run can tell a killed run's stage from one in use.
 * The request to keep a failed stage is written before the first copy, because a killed run can write nothing.
 * A mode without write access for the owner is set on the root after the rename: moving a directory needs write access to
