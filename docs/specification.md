@@ -57,8 +57,8 @@ others end with `DestinationExists`.
 The cancellation flag is read before each entry, before each comparison of section 4, and last just before the rename.
 If it is set, the run ends with `Interrupted`. The program sets it on `SIGINT` and `SIGTERM`.
 
-After the rename the run succeeds. If the root's own mode cannot be set, or the empty stage cannot be removed, the
-receipt carries a warning, and the program prints it on standard error with status 0.
+After the rename the run succeeds. If the root's own mode cannot be set, the empty stage cannot be removed, or the
+available space cannot be read again, the receipt carries a warning, and the program prints it on standard error with status 0.
 
 ## 6. Stages
 

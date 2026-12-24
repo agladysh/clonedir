@@ -22,7 +22,7 @@ given. If the source changes while it is being cloned, the copy is discarded
 Options:
   -v, --verbose        Report what was done
   -n, --dry-run        Check the inputs and report the plan without creating anything
-  -q, --quiet          Suppress non-error output (overrides --verbose)
+  -q, --quiet          Print errors and warnings only, and what --json asks for
       --json           Print a JSON receipt (or error) on stdout
       --allow-copy     Copy bytes where cloning is impossible (another volume or filesystem)
       --min-free SIZE  Refuse to proceed below SIZE available (default 256M; K/M/G suffixes)

@@ -50,7 +50,7 @@ A worktree has the committed files only.
 
 A Btrfs snapshot is atomic, which is better than any walk over the tree, but covers a subvolume and not a directory;
 where the tree is a subvolume, use one. A ZFS snapshot is atomic too, and `zfs clone` makes a writable filesystem from
-it, but for a whole dataset, with the rights to administer it, and the snapshot has to stay as long as the clone does.
+it, but for a whole dataset, with the rights to administer it, and the snapshot has to stay as long as that filesystem does.
 APFS snapshots are of the whole volume and read-only.
 
 ### Overlay filesystems

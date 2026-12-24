@@ -25,7 +25,7 @@ is one step.
   records are compared with the source. If none differs, every entry was the same from before its copying until after
   the last one's, so the copy is the source as it stood at one moment.
 * The stage records its process, so that a later run can tell a killed run's stage from one in use.
-* The request to keep a failed stage is written before the first copy, because a killed run can write nothing.
+* The request to keep a failed stage is written before anything is copied, because a killed run can write nothing.
 * A mode without write access for the owner is set on the root after the rename: moving a directory needs write access
   to it.
 

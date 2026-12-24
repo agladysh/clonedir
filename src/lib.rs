@@ -162,6 +162,7 @@ pub struct Receipt {
     /// complete whatever this says.
     pub warnings: Vec<String>,
     pub available_before: u64,
+    /// Zero, with a warning, if it could not be read.
     pub available_after: u64,
 }
 
@@ -453,9 +454,13 @@ pub fn clone_tree(source: &Path, destination: &Path, options: &Options) -> Resul
                     stage.display()
                 ));
             }
-            receipt.available_after = sys::filesystem(&parent)
-                .map(|f| f.available_bytes)
-                .unwrap_or(0);
+            match sys::filesystem(&parent) {
+                Ok(f) => receipt.available_after = f.available_bytes,
+                Err(e) => receipt.warnings.push(format!(
+                    "the copy is complete, but the space left could not be read ({e}): {}",
+                    parent.display()
+                )),
+            }
             Ok(receipt)
         }
         Err(mut error) => {
@@ -809,7 +814,11 @@ fn create_stage(parent: &Path, name: &OsStr, keep: bool) -> Result<PathBuf> {
 /// the process was killed before it had written the record, and so before it
 /// could copy anything.
 fn stage_owner(stage: &Path) -> Option<u32> {
-    let text = fs::read_to_string(stage.join(OWNER_FILE)).unwrap_or_default();
+    let text = match fs::read_to_string(stage.join(OWNER_FILE)) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => String::new(),
+        // A record that cannot be read says nothing, so the stage stays.
+        other => other.ok()?,
+    };
     if text.is_empty() {
         let bare = fs::symlink_metadata(stage.join(TREE_DIR)).is_err();
         let name = stage.file_name()?.to_str()?.strip_prefix(STAGE_PREFIX)?;

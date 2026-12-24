@@ -412,6 +412,9 @@ fn stale_stages_are_swept_only_when_their_owner_is_gone() {
     };
     let bare_dead = bare(dead_pid());
     let bare_live = bare(std::process::id());
+    // A record that is there and cannot be understood is no permission.
+    let garbled = bare(dead_pid());
+    fs::write(garbled.join("owner"), b"\xff").unwrap();
 
     // The next clone into the same parent removes the dead one and reports it.
     let receipt = clone_tree(&src, &s.path("dst"), &opts()).unwrap();
@@ -421,7 +424,7 @@ fn stale_stages_are_swept_only_when_their_owner_is_gone() {
     expected.sort();
     assert_eq!(swept, expected);
     assert!(!dead.exists() && !bare_dead.exists());
-    for kept in [&live, &unowned, &foreign, &bare_live] {
+    for kept in [&live, &unowned, &foreign, &bare_live, &garbled] {
         assert!(kept.exists(), "{} kept", kept.display());
     }
     assert!(s.path("unrelated-dir/file").exists());

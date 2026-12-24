@@ -54,7 +54,7 @@ clonedir --measure [--json] PATH...
 | `-n`, `--dry-run` | Check the arguments and the space, and create nothing. |
 | `--json` | Print the receipt, or the error, as one JSON object. Wrong arguments are reported as text. |
 | `-v`, `--verbose` | Say what was done. |
-| `-q`, `--quiet` | Print errors and warnings only. |
+| `-q`, `--quiet` | Print errors and warnings only, and what `--json` asks for. |
 
 | Exit status | Meaning |
 |---|---|

@@ -629,8 +629,6 @@ resource:
       designations:
         - {key: {id: "urn:clonedir:lexicon:hard-link-term", revision: "1"}, text: "hard link", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
         - {key: {id: "urn:clonedir:lexicon:hard-link-term-2", revision: "1"}, text: "hard links", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
-        - {key: {id: "urn:clonedir:lexicon:hard-link-term-3", revision: "1"}, text: "hardlinked file", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
-        - {key: {id: "urn:clonedir:lexicon:hard-link-term-4", revision: "1"}, text: "hardlinked files", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
       characteristics: []
       classifier: null
       provenance: *by
@@ -915,6 +913,256 @@ resource:
           provenance: *by
       designations:
         - {key: {id: "urn:clonedir:lexicon:device-number-term", revision: "1"}, text: "device number", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:hardlinked-file", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:hardlinked-file-definition", revision: "1"}
+          text: "An inode of the source that has more than one name."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:hardlinked-file-term", revision: "1"}, text: "hardlinked file", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:hardlinked-file-term-2", revision: "1"}, text: "hardlinked files", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:torn-copy", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:torn-copy-definition", revision: "1"}
+          text: "A copy whose parts come from different states of the source."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:torn-copy-term", revision: "1"}, text: "torn copy", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:torn-copy-term-2", revision: "1"}, text: "torn copies", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:atomic", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:atomic-definition", revision: "1"}
+          text: "Seen by others as not begun or as done, never in between."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:atomic-term", revision: "1"}, text: "atomic", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:rename", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:rename-definition", revision: "1"}
+          text: "The system call that gives a file or directory another path."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:rename-term", revision: "1"}, text: "rename", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:exclusive-rename", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:exclusive-rename-definition", revision: "1"}
+          text: "A rename that fails if something exists at the new path."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:exclusive-rename-term", revision: "1"}, text: "exclusive rename", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:exit-status", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:exit-status-definition", revision: "1"}
+          text: "The number with which a program ends."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:exit-status-term", revision: "1"}, text: "exit status", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:process-id", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:process-id-definition", revision: "1"}
+          text: "The number by which a system knows a running process."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:process-id-term", revision: "1"}, text: "process id", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:process-id-term-2", revision: "1"}, text: "process ids", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:process-id-term-3", revision: "1"}, text: "pid", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:process-id-term-4", revision: "1"}, text: "pids", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:pid-namespace", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:pid-namespace-definition", revision: "1"}
+          text: "A part of a system with process ids of its own, such as a container."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:pid-namespace-term", revision: "1"}, text: "pid namespace", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:metadata", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:metadata-definition", revision: "1"}
+          text: "What a filesystem keeps of a file apart from its data: times, permissions, owner and size."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:metadata-term", revision: "1"}, text: "metadata", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:ownership", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:ownership-definition", revision: "1"}
+          text: "The user and the group to which a file belongs."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:ownership-term", revision: "1"}, text: "ownership", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:timestamp-tick", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:timestamp-tick-definition", revision: "1"}
+          text: "The smallest step by which a filesystem's times advance."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:timestamp-tick-term", revision: "1"}, text: "timestamp tick", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:volume", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:volume-definition", revision: "1"}
+          text: "Storage that is mounted as one."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:volume-term", revision: "1"}, text: "volume", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:volume-term-2", revision: "1"}, text: "volumes", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:dataset", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:dataset-definition", revision: "1"}
+          text: "A filesystem within a ZFS pool."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:dataset-term", revision: "1"}, text: "dataset", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:overlay", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:overlay-definition", revision: "1"}
+          text: "A view that joins a read-only tree with a writable layer above it."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:overlay-term", revision: "1"}, text: "overlay", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:overlay-term-2", revision: "1"}, text: "overlays", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:overlay-term-3", revision: "1"}, text: "overlay filesystem", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:overlay-term-4", revision: "1"}, text: "overlay filesystems", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:worktree", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:worktree-definition", revision: "1"}
+          text: "One of several checkouts of a Git repository."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:worktree-term", revision: "1"}, text: "worktree", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:checkout", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:checkout-definition", revision: "1"}
+          text: "The files of one commit, written out to work on."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:checkout-term", revision: "1"}, text: "checkout", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:checkout-term-2", revision: "1"}, text: "checkouts", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
       characteristics: []
       classifier: null
       provenance: *by
