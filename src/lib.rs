@@ -6,16 +6,16 @@
 //!
 //! - **Structure.** Directories, regular files and symlinks are reproduced at
 //!   their own paths. Symlinks are recreated verbatim and never followed; their
-//!   own times and modes are not kept. For the rest, modes and modification times are kept, with one
-//!   exception: ownership is not copied, so a file's set-user-ID bit is kept
-//!   only when the copy has the source's owner, and its set-group-ID bit only
-//!   when it has the source's group. Directory modes and times are applied
-//!   after their contents. On macOS `clonefile` also carries a file's extended
-//!   attributes, ACL and flags (including `uchg`); the Linux path, byte copies
-//!   and directories carry mode and times only. FIFOs, sockets and devices,
-//!   and entries on another device (mount points, and on Linux btrfs
-//!   subvolumes), are refused. Bind mounts of the same filesystem are not
-//!   detected.
+//!   own times and modes are not kept. For the rest, modes and modification
+//!   times are kept, with one exception: ownership is not copied, so a file's
+//!   set-user-ID bit is kept only when the copy has the source's owner, and its
+//!   set-group-ID bit only when it has the source's group. Directory modes and
+//!   times are applied after their contents. On macOS `clonefile` also carries
+//!   a file's extended attributes, ACL and flags (including `uchg`); the Linux
+//!   path, byte copies and directories carry mode and times only. FIFOs,
+//!   sockets and devices, and entries on another device (mount points, and on
+//!   Linux btrfs subvolumes), are refused. Bind mounts of the same filesystem
+//!   are not detected.
 //! - **Independence.** Every destination file is its own inode. Writes on
 //!   either side never reach the other; source hard links become separate
 //!   files in the destination. A symlink is copied verbatim, so an absolute
