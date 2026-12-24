@@ -67,7 +67,8 @@ clonedir --measure [--json] PATH...
 | 6 | The destination exists. |
 | 130 | Interrupted by `SIGINT` or `SIGTERM`. |
 
-With any status but 0, this run has not created `DESTINATION`.
+With any of the others, this run has not created `DESTINATION`. A run killed by another signal has no such status: it
+may have been killed just after it published the copy, which is then complete.
 
 ## What a copy is
 

@@ -67,6 +67,7 @@ jobs:
       matrix:
         include:
           - { runner: macos-latest, filesystem: apfs }
+          - { runner: macos-15-intel, filesystem: apfs on Intel }
           - { runner: ubuntu-latest, filesystem: btrfs }
           - { runner: ubuntu-latest, filesystem: xfs }
     name: cloning on ${{ matrix.filesystem }}
