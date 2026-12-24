@@ -56,7 +56,7 @@
 //!   left by a killed process names its owner pid, and [`sweep_stale_stages`]
 //!   (run automatically before each clone into the same parent) removes it once
 //!   that process is gone. With `keep_failed_stage` the stage is marked when it
-//!   is created, before any copy, so it outlives a failure, a signal or a
+//!   is created, before anything is copied, so it outlives a failure, a signal or a
 //!   SIGKILL of that run alike, and no sweep takes it while it still holds its
 //!   partial tree. What it keeps is the unverified part copied before the run
 //!   stopped, not a snapshot. Stages are ignored by Git. Nobody writes into a stage but

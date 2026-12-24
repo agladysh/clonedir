@@ -52,7 +52,7 @@ clonedir --measure [--json] PATH...
 | `--min-free SIZE` | Refuse to go below this much available space. Default `256M`; suffixes `K`, `M`, `G`. |
 | `--keep-failed` | Keep the partial copy of a failed or killed run, to look into. |
 | `-n`, `--dry-run` | Check the arguments and the space, and create nothing. |
-| `--json` | Print the receipt, or the error, as one JSON object. Wrong arguments are reported as text. |
+| `--json` | Print the result as JSON: after a clone its receipt, or the error. Wrong arguments are reported as text. |
 | `-v`, `--verbose` | Say what was done. |
 | `-q`, `--quiet` | Print errors and warnings only, and what `--json` asks for. |
 

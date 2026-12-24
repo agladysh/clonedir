@@ -243,7 +243,7 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:kept-stage-definition", revision: "1"}
-          text: "A stage that its caller asked to keep if the clone failed."
+          text: "A stage that remains after a clone failed, because its caller asked for that or because it could not be removed."
           language: en
           kind: informal
           scope: *scope
@@ -304,7 +304,7 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:warning-definition", revision: "1"}
-          text: "A statement in the receipt of what failed after publication."
+          text: "A statement that something went wrong without making the run fail."
           language: en
           kind: informal
           scope: *scope
@@ -320,7 +320,7 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:error-definition", revision: "1"}
-          text: "The account of a clone that published nothing: its kind, the path concerned, and any stage that remains."
+          text: "The account of why a run failed: its kind, the path concerned, and any stage that remains."
           language: en
           kind: informal
           scope: *scope
@@ -351,13 +351,14 @@ resource:
       scope: *scope
       definitions:
         - key: {id: "urn:clonedir:lexicon:result-definition", revision: "1"}
-          text: "What a call of the library gives: its value, or an error."
+          text: "What a run of the library or the program gives when it ends: its value, or an error."
           language: en
           kind: informal
           scope: *scope
           provenance: *by
       designations:
         - {key: {id: "urn:clonedir:lexicon:result-term", revision: "1"}, text: "result", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:result-term-2", revision: "1"}, text: "results", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
       characteristics: []
       classifier: null
       provenance: *by
@@ -1163,6 +1164,37 @@ resource:
       designations:
         - {key: {id: "urn:clonedir:lexicon:checkout-term", revision: "1"}, text: "checkout", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
         - {key: {id: "urn:clonedir:lexicon:checkout-term-2", revision: "1"}, text: "checkouts", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:available-space", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:available-space-definition", revision: "1"}
+          text: "The storage that an ordinary user can still fill."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:available-space-term", revision: "1"}, text: "available space", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+      characteristics: []
+      classifier: null
+      provenance: *by
+    - key: {id: "urn:clonedir:lexicon:device", revision: "1"}
+      kind: general
+      scope: *scope
+      definitions:
+        - key: {id: "urn:clonedir:lexicon:device-definition", revision: "1"}
+          text: "A file through which a driver is reached."
+          language: en
+          kind: informal
+          scope: *scope
+          provenance: *by
+      designations:
+        - {key: {id: "urn:clonedir:lexicon:device-term", revision: "1"}, text: "device", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
+        - {key: {id: "urn:clonedir:lexicon:device-term-2", revision: "1"}, text: "devices", language: en, kind: term, policy: {kind: unassessed}, scope: *scope, symbol: null, provenance: *by}
       characteristics: []
       classifier: null
       provenance: *by
